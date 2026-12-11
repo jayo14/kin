@@ -13,6 +13,7 @@ import { useChainNow, useVault, useWallet } from "@/lib/useVault";
 import StatusCard from "./StatusCard";
 import VaultCards from "./VaultCards";
 import FundsCard from "./FundsCard";
+import EditKin from "./EditKin";
 import ShareCard from "./ShareCard";
 import ActivityList from "./ActivityList";
 import { useLabels } from "./useLabels";
@@ -118,7 +119,8 @@ export default function Dashboard() {
         error={error}
         onCheckIn={handleCheckIn}
       />
-      <VaultCards vault={vault} />
+      <VaultCards key={vault.kin} vault={vault} />
+      <EditKin key={vault.kin} vault={vault} onChange={refresh} />
       <FundsCard vault={vault} onChange={refresh} />
       <ShareCard vault={vault} />
       <ActivityList owner={vault.owner} refreshKey={vault.lastCheckIn + vault.claimId + vault.totalLamports} />

@@ -211,6 +211,26 @@ export async function withdrawFunds(amount) {
   return send(owner, await kin.withdraw(new web3.PublicKey(owner), solToLamports(amount)));
 }
 
+// Changes who receives the money. The program also clears any request in
+// progress, because this counts as the owner acting. Trusted people stay the same.
+export async function changeKin({ person, verifiers }) {
+  const owner = await requireWallet();
+  const { sdk, web3, kin } = await load();
+  let instruction;
+  try {
+    instruction = await kin.updatePeople(
+      new web3.PublicKey(owner),
+      new web3.PublicKey(person.address),
+      verifiers.length === 3 ? verifiers.map((v) => new web3.PublicKey(v)) : undefined,
+    );
+  } catch (error) {
+    throw friendly(sdk, error);
+  }
+  const result = await send(owner, instruction);
+  saveLabels([person]);
+  return result;
+}
+
 // ---------- next of kin ----------
 
 // The kin asks for the money after the check-in time has passed.
