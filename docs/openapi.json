@@ -1,0 +1,1064 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kin API",
+    "description": "\nRead-only service for **Kin**, a Solana devnet program that passes saved SOL\nto an heir if the owner goes quiet. *Silence starts a warning, not an\ninstant transfer.*\n\n* Every time is a Unix timestamp in seconds, measured by the cluster clock\n  (`now` in each response), so countdowns match what the program enforces.\n* Amounts are in lamports (1 SOL = 1 000 000 000 lamports).\n* Errors use `{\"detail\": \"...\"}` with 400 (bad address), 404 (no plan) or\n  502 (the Solana RPC failed).\n\nKin is a testnet prototype. It is not a legal will.\n",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Service is up",
+        "description": "Reports that the service is up and which program ID it reads.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/program": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Program constants",
+        "description": "Constants the web app needs: program ID, PDA seed, timer presets and\nevery program error code with a message that can be shown to people.",
+        "operationId": "program_program_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Find plans by heir or verifier",
+        "description": "Lists the plans where a wallet is the heir or a verifier, so a family\ncard or verifier link can find its plan from the wallet alone.\nGive exactly one of `heir` or `verifier`.",
+        "operationId": "find_plans_plans_get",
+        "parameters": [
+          {
+            "name": "heir",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Plans naming this wallet as heir",
+              "title": "Heir"
+            },
+            "description": "Plans naming this wallet as heir"
+          },
+          {
+            "name": "verifier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Plans naming this wallet as a verifier",
+              "title": "Verifier"
+            },
+            "description": "Plans naming this wallet as a verifier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid Solana address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{owner}": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Plan status and deadlines",
+        "description": "Status, balance, deadlines and who can act next, for the plan owned\nby `owner`. Answers: who gets the money, and what happens next, by when.",
+        "operationId": "plan_status_plans__owner__get",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The owner's wallet address (base58)",
+              "examples": [
+                "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
+              ],
+              "title": "Owner"
+            },
+            "description": "The owner's wallet address (base58)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid Solana address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This wallet has no Kin plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{owner}/reminder.ics": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Calendar reminder",
+        "description": "A calendar event that ends at the check-in deadline, with an alarm,\nso the owner remembers to check in. Download it again after each check-in.",
+        "operationId": "reminder_plans__owner__reminder_ics_get",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The owner's wallet address (base58)",
+              "examples": [
+                "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
+              ],
+              "title": "Owner"
+            },
+            "description": "The owner's wallet address (base58)"
+          },
+          {
+            "name": "lead",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Seconds before the deadline to start the reminder. Default: a sixth of the check-in period, at most 7 days.",
+              "title": "Lead"
+            },
+            "description": "Seconds before the deadline to start the reminder. Default: a sixth of the check-in period, at most 7 days."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An iCalendar file",
+            "content": {
+              "text/calendar": {}
+            }
+          },
+          "400": {
+            "description": "Not a valid Solana address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This wallet has no Kin plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{owner}/activity": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Activity history",
+        "description": "Program events from the plan's recent transactions, newest first\n(also within a transaction).\nWorks after a plan is closed or claimed too, since history stays onchain.",
+        "operationId": "activity_plans__owner__activity_get",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The owner's wallet address (base58)",
+              "examples": [
+                "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
+              ],
+              "title": "Owner"
+            },
+            "description": "The owner's wallet address (base58)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Transactions to scan",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Transactions to scan"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Activity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid Solana address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The Solana RPC failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "type": "string",
+        "enum": [
+          "check_in",
+          "deposit",
+          "withdraw",
+          "update_people",
+          "close_plan",
+          "request_claim",
+          "confirm",
+          "finalize_claim"
+        ],
+        "title": "Action",
+        "description": "Program instructions a person can send next."
+      },
+      "Activity": {
+        "properties": {
+          "plan_address": {
+            "type": "string",
+            "title": "Plan Address"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_address",
+          "events"
+        ],
+        "title": "Activity"
+      },
+      "ActivityEvent": {
+        "properties": {
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          },
+          "slot": {
+            "type": "integer",
+            "title": "Slot"
+          },
+          "block_time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Time"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event",
+            "description": "Program event name, e.g. `Deposited`"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data",
+            "description": "The event's fields; keys are snake_case"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signature",
+          "slot",
+          "block_time",
+          "event",
+          "data"
+        ],
+        "title": "ActivityEvent"
+      },
+      "ClaimStatus": {
+        "properties": {
+          "claim_id": {
+            "type": "integer",
+            "title": "Claim Id",
+            "description": "Pass this to `confirm(claim_id)`"
+          },
+          "requested_at": {
+            "$ref": "#/components/schemas/Moment"
+          },
+          "release_at": {
+            "$ref": "#/components/schemas/Moment",
+            "description": "End of the waiting period"
+          },
+          "fallback_at": {
+            "$ref": "#/components/schemas/Moment",
+            "description": "When the claim releases with no confirmations"
+          },
+          "confirmations": {
+            "type": "integer",
+            "title": "Confirmations"
+          },
+          "required_confirmations": {
+            "type": "integer",
+            "title": "Required Confirmations",
+            "description": "0 for a plan with no verifiers, else 2"
+          },
+          "earliest_finalize_at": {
+            "$ref": "#/components/schemas/Moment",
+            "description": "The earliest the heir can complete, given the confirmations so far"
+          },
+          "can_finalize": {
+            "type": "boolean",
+            "title": "Can Finalize",
+            "description": "The release rule is met right now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "requested_at",
+          "release_at",
+          "fallback_at",
+          "confirmations",
+          "required_confirmations",
+          "earliest_finalize_at",
+          "can_finalize"
+        ],
+        "title": "ClaimStatus"
+      },
+      "ErrorCode": {
+        "properties": {
+          "code": {
+            "type": "integer",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "message"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "ok"
+            ]
+          },
+          "program_id": {
+            "type": "string",
+            "title": "Program Id"
+          },
+          "cluster": {
+            "type": "string",
+            "title": "Cluster"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "program_id",
+          "cluster",
+          "version"
+        ],
+        "title": "Health"
+      },
+      "Moment": {
+        "properties": {
+          "unix": {
+            "type": "integer",
+            "title": "Unix",
+            "description": "Unix timestamp in seconds"
+          },
+          "iso": {
+            "type": "string",
+            "title": "Iso",
+            "description": "The same time in ISO 8601, UTC"
+          },
+          "seconds_left": {
+            "type": "integer",
+            "title": "Seconds Left",
+            "description": "Seconds from `now` until this moment; 0 once passed"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed",
+            "description": "True when `now` is at or after this moment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unix",
+          "iso",
+          "seconds_left",
+          "passed"
+        ],
+        "title": "Moment",
+        "description": "A point in time, measured by the cluster clock."
+      },
+      "NextAction": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "available_now": {
+            "type": "boolean",
+            "title": "Available Now"
+          },
+          "available_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Moment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the action opens up, if it is not available yet"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "action",
+          "available_now",
+          "description"
+        ],
+        "title": "NextAction"
+      },
+      "Phase": {
+        "type": "string",
+        "enum": [
+          "active",
+          "claimable",
+          "claim_pending",
+          "claim_ready"
+        ],
+        "title": "Phase",
+        "description": "Where a plan is in its life."
+      },
+      "PlanList": {
+        "properties": {
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSummary"
+            },
+            "type": "array",
+            "title": "Plans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plans"
+        ],
+        "title": "PlanList"
+      },
+      "PlanStatus": {
+        "properties": {
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "plan_address": {
+            "type": "string",
+            "title": "Plan Address"
+          },
+          "program_id": {
+            "type": "string",
+            "title": "Program Id"
+          },
+          "heir": {
+            "type": "string",
+            "title": "Heir"
+          },
+          "verifiers": {
+            "items": {
+              "$ref": "#/components/schemas/VerifierStatus"
+            },
+            "type": "array",
+            "title": "Verifiers",
+            "description": "Empty for a plan with no verifiers"
+          },
+          "has_verifiers": {
+            "type": "boolean",
+            "title": "Has Verifiers"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "One plain sentence describing the plan right now"
+          },
+          "balance_lamports": {
+            "type": "integer",
+            "title": "Balance Lamports",
+            "description": "Saved SOL, excluding the rent reserve"
+          },
+          "balance_sol": {
+            "type": "number",
+            "title": "Balance Sol"
+          },
+          "rent_reserve_lamports": {
+            "type": "integer",
+            "title": "Rent Reserve Lamports"
+          },
+          "total_lamports": {
+            "type": "integer",
+            "title": "Total Lamports",
+            "description": "Everything the heir receives on a completed claim"
+          },
+          "timers": {
+            "$ref": "#/components/schemas/Timers"
+          },
+          "last_check_in": {
+            "$ref": "#/components/schemas/Moment"
+          },
+          "check_in_deadline": {
+            "$ref": "#/components/schemas/Moment",
+            "description": "When the heir may request if the owner stays silent"
+          },
+          "claim_id": {
+            "type": "integer",
+            "title": "Claim Id",
+            "description": "The program's claim counter"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present only while a claim is pending"
+          },
+          "next_actions": {
+            "items": {
+              "$ref": "#/components/schemas/NextAction"
+            },
+            "type": "array",
+            "title": "Next Actions"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Moment",
+            "description": "The cluster time used for every countdown"
+          },
+          "explorer_url": {
+            "type": "string",
+            "title": "Explorer Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner",
+          "plan_address",
+          "program_id",
+          "heir",
+          "verifiers",
+          "has_verifiers",
+          "phase",
+          "summary",
+          "balance_lamports",
+          "balance_sol",
+          "rent_reserve_lamports",
+          "total_lamports",
+          "timers",
+          "last_check_in",
+          "check_in_deadline",
+          "claim_id",
+          "next_actions",
+          "now",
+          "explorer_url"
+        ],
+        "title": "PlanStatus",
+        "description": "Everything a screen needs to say who gets the money and what happens next."
+      },
+      "PlanSummary": {
+        "properties": {
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "plan_address": {
+            "type": "string",
+            "title": "Plan Address"
+          },
+          "heir": {
+            "type": "string",
+            "title": "Heir"
+          },
+          "verifiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Verifiers"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "balance_lamports": {
+            "type": "integer",
+            "title": "Balance Lamports"
+          },
+          "claim_id": {
+            "type": "integer",
+            "title": "Claim Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner",
+          "plan_address",
+          "heir",
+          "verifiers",
+          "phase",
+          "balance_lamports",
+          "claim_id"
+        ],
+        "title": "PlanSummary",
+        "description": "A short entry used when searching plans by heir or verifier."
+      },
+      "ProgramInfo": {
+        "properties": {
+          "program_id": {
+            "type": "string",
+            "title": "Program Id"
+          },
+          "cluster": {
+            "type": "string",
+            "title": "Cluster"
+          },
+          "rpc_url": {
+            "type": "string",
+            "title": "Rpc Url"
+          },
+          "plan_seed": {
+            "type": "string",
+            "title": "Plan Seed",
+            "description": "PDA seeds are [plan_seed, owner]"
+          },
+          "plan_account_size": {
+            "type": "integer",
+            "title": "Plan Account Size"
+          },
+          "required_confirmations": {
+            "type": "integer",
+            "title": "Required Confirmations"
+          },
+          "min_period_seconds": {
+            "type": "integer",
+            "title": "Min Period Seconds"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/TimerPreset"
+            },
+            "type": "array",
+            "title": "Presets"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorCode"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "program_id",
+          "cluster",
+          "rpc_url",
+          "plan_seed",
+          "plan_account_size",
+          "required_confirmations",
+          "min_period_seconds",
+          "presets",
+          "errors"
+        ],
+        "title": "ProgramInfo",
+        "description": "Constants the web app needs to build transactions and explain errors."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "heir",
+          "verifier"
+        ],
+        "title": "Role"
+      },
+      "TimerPreset": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "timers": {
+            "$ref": "#/components/schemas/Timers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "timers"
+        ],
+        "title": "TimerPreset"
+      },
+      "Timers": {
+        "properties": {
+          "check_in_period": {
+            "type": "integer",
+            "title": "Check In Period",
+            "description": "Seconds of owner silence before the heir may request"
+          },
+          "grace_period": {
+            "type": "integer",
+            "title": "Grace Period",
+            "description": "Waiting period in seconds after a claim request"
+          },
+          "fallback_wait": {
+            "type": "integer",
+            "title": "Fallback Wait",
+            "description": "Seconds after a request when no confirmations are needed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check_in_period",
+          "grace_period",
+          "fallback_wait"
+        ],
+        "title": "Timers"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifierStatus": {
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "title": "Slot",
+            "description": "Index 0-2, as used by the program"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "description": "Confirmed the current claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "address",
+          "confirmed"
+        ],
+        "title": "VerifierStatus"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "service",
+      "description": "Health and program constants."
+    },
+    {
+      "name": "plans",
+      "description": "Plan status, deadlines, reminders and history."
+    }
+  ]
+}
