@@ -32,7 +32,7 @@ The topic is death, but the app must feel warm, calm, safe and human. Never a da
 
 Target Lighthouse mobile 95+ for Performance, Accessibility and Best Practices.
 
-- Server Components by default. `"use client"` only for: I'm Alive button, countdown and demo timer, create-flow stepper, scroll-reveal wrapper, marquee pause control. Keep them small and at the bottom of the tree.
+- Server Components by default. `"use client"` only for: I'm Alive button, countdown and demo timer, create-flow stepper, scroll-reveal wrapper, marquee pause control, wallet pill. Keep them small and at the bottom of the tree.
 - Put a short comment above every `"use client"` explaining why it needs the browser (the user is learning Next.js).
 - All images are SVG (no PNG/JPG/WebP). Icons are hand-written inline SVG components in `src/components/icons/` using `currentColor`. Each SVG under 4 KB, with width and height set.
 - Favicon: `src/app/icon.svg`. No external scripts, analytics or embeds.
@@ -66,7 +66,7 @@ All motion inside `@media (prefers-reduced-motion: no-preference)`; marquee stop
 
 - Scroll reveal: fade + slide up 24px, IntersectionObserver threshold 0.15, once.
 - Floating cards on dark band: bob 6px over 6s ease-in-out, out of step.
-- Marquee: ivory, ink text, mint ✦, pure CSS, duplicated content, pauses on hover.
+- Marquee: ivory, ink text, mint ✦, pure CSS, duplicated content, pauses on hover, with a pause button.
 - Card hover: lift 4px, deeper shadow, 200ms ease-out.
 - Create flow steps slide horizontally. I'm Alive: scale 0.96, ripple, self-drawing checkmark.
 
@@ -86,7 +86,7 @@ Never in visible UI text: dead, death, die, grave, coffin, skull, "dead man's sw
 ## Pages (build order)
 
 1. `/` landing (Clay style)
-2. `/create` 4 steps, one question per screen, then review, success, redirect to `/dashboard`
+2. `/create` 4 steps, one question per screen, then review, success, redirect to `/dashboard`. Never pre-fill percentage shares: the user types each share (presets only when tapped).
 3. `/dashboard` status card, I'm Alive, countdown, 20-second demo, cards
 4. `/release` gentle release sequence, payouts, proof box, message reveal
 

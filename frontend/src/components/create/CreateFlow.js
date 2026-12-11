@@ -11,7 +11,7 @@ import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
 import LockIcon from "@/components/icons/LockIcon";
 import { createVault, DEMO_VAULT_INPUT } from "@/lib/vault";
-import { checkAddress, splitEqually } from "@/lib/format";
+import { checkAddress, familyName, splitEqually } from "@/lib/format";
 import StepKin, { MAX_KIN } from "./StepKin";
 import StepAmount from "./StepAmount";
 import StepVerifiers from "./StepVerifiers";
@@ -41,7 +41,8 @@ export default function CreateFlow() {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState("forward");
   const [kin, setKin] = useState([blankPerson()]);
-  const [splits, setSplits] = useState([100]);
+  // Shares are typed in by the user (as text, "" = not answered yet). We never guess them.
+  const [splits, setSplits] = useState([""]);
   const [amount, setAmount] = useState("");
   const [verifiers, setVerifiers] = useState([blankPerson(), blankPerson(), blankPerson()]);
   const [intervalSeconds, setIntervalSeconds] = useState(INTERVALS[0].seconds);
@@ -67,7 +68,7 @@ export default function CreateFlow() {
     setStep(0);
     setDirection("forward");
     setKin([blankPerson()]);
-    setSplits([100]);
+    setSplits([""]);
     setAmount("");
     setVerifiers([blankPerson(), blankPerson(), blankPerson()]);
     setIntervalSeconds(INTERVALS[0].seconds);
@@ -97,8 +98,13 @@ export default function CreateFlow() {
       const value = Number(amount);
       if (!amount) found.amount = "Enter how much you're locking.";
       else if (!(value > 0)) found.amount = "That needs to be more than 0.";
-      const total = splits.reduce((sum, n) => sum + n, 0);
-      if (total !== 100) found.splits = `The shares add up to ${total}%. They need to make 100%.`;
+      splits.forEach((share, i) => {
+        if (share === "") found[`split-${i}`] = `How much should ${familyName(kin[i], "this person")} get?`;
+      });
+      const total = splits.reduce((sum, n) => sum + Number(n || 0), 0);
+      if (!Object.keys(found).some((k) => k.startsWith("split-")) && total !== 100) {
+        found.splits = `The shares add up to ${total}%. They need to make 100%.`;
+      }
     }
     if (current === 2) checkPeople(verifiers, "verifier", found);
     return found;
@@ -148,7 +154,7 @@ export default function CreateFlow() {
     await createVault({
       kin,
       amount: Number(amount),
-      splits,
+      splits: splits.map(Number),
       verifiers,
       intervalSeconds,
       message: message.trim(),
@@ -168,23 +174,23 @@ export default function CreateFlow() {
   function addKin() {
     if (kin.length >= MAX_KIN) return;
     setKin([...kin, blankPerson()]);
-    setSplits(splitEqually(kin.length + 1));
+    setSplits([...splits, ""]);
   }
 
   function removeKin(index) {
     setKin(kin.filter((_, i) => i !== index));
-    setSplits(splitEqually(kin.length - 1));
+    setSplits(splits.filter((_, i) => i !== index));
     setErrors({});
   }
 
   function setSplit(index, value) {
     setSplits(splits.map((n, i) => (i === index ? value : n)));
-    clearError("splits");
+    setErrors(({ splits: _total, [`split-${index}`]: _one, ...rest }) => rest);
   }
 
   function fillDemo() {
     setKin(DEMO_VAULT_INPUT.kin.map((p) => ({ ...p })));
-    setSplits([...DEMO_VAULT_INPUT.splits]);
+    setSplits(DEMO_VAULT_INPUT.splits.map(String));
     setAmount(String(DEMO_VAULT_INPUT.amount));
     setVerifiers(DEMO_VAULT_INPUT.verifiers.map((p) => ({ ...p })));
     setIntervalSeconds(DEMO_VAULT_INPUT.intervalSeconds);
@@ -198,7 +204,6 @@ export default function CreateFlow() {
       key="kin"
       headingRef={headingRef}
       kin={kin}
-      splits={splits}
       errors={errors}
       onPersonChange={updatePerson(setKin, "kin")}
       onAdd={addKin}
@@ -216,8 +221,14 @@ export default function CreateFlow() {
         clearError("amount");
       }}
       onSplit={setSplit}
-      onAllToOne={() => setSplits(kin.map((_, i) => (i === 0 ? 100 : 0)))}
-      onSplitEqually={() => setSplits(splitEqually(kin.length))}
+      onAllToOne={() => {
+        setSplits(kin.map((_, i) => (i === 0 ? "100" : "0")));
+        setErrors({});
+      }}
+      onSplitEqually={() => {
+        setSplits(splitEqually(kin.length).map(String));
+        setErrors({});
+      }}
     />,
     <StepVerifiers
       key="verifiers"
