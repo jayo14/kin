@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import ProgressBar from "@/components/ui/ProgressBar";
 import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
-import LockIcon from "@/components/icons/LockIcon";
+import VaultIcon from "@/components/icons/VaultIcon";
 import { createVault, DEMO_VAULT_INPUT } from "@/lib/vault";
 import { checkAddress, familyName, splitEqually } from "@/lib/format";
 import StepKin, { MAX_KIN } from "./StepKin";
@@ -39,7 +39,7 @@ export default function CreateFlow() {
   const router = useRouter();
 
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState("forward");
+  const [direction, setDirection] = useState(null); // null = first view, no slide
   const [kin, setKin] = useState([blankPerson()]);
   // Shares are typed in by the user (as text, "" = not answered yet). We never guess them.
   const [splits, setSplits] = useState([""]);
@@ -66,7 +66,7 @@ export default function CreateFlow() {
   // leave it, so without this a return visit would reopen the success screen.
   function resetForm() {
     setStep(0);
-    setDirection("forward");
+    setDirection(null);
     setKin([blankPerson()]);
     setSplits([""]);
     setAmount("");
@@ -287,7 +287,8 @@ export default function CreateFlow() {
 
       {/* The key makes React swap in the new step, which plays the slide-in animation. */}
       <div className="-mx-5 overflow-x-clip px-5 pt-2 pb-4">
-        <div key={step} className={direction === "forward" ? "step-in-forward" : "step-in-back"}>
+        {/* No slide on the very first step (direction is null), so the page shows at once. */}
+        <div key={step} className={direction ? `step-in-${direction}` : undefined}>
           {screens[step]}
         </div>
       </div>
@@ -300,7 +301,7 @@ export default function CreateFlow() {
             </Button>
             {step === REVIEW ? (
               <Button onClick={handleLock} disabled={saving} aria-busy={saving || undefined} size="lg">
-                <LockIcon size={20} /> {saving ? "Locking your vault…" : "Lock my vault"}
+                <VaultIcon size={20} /> {saving ? "Locking your vault…" : "Lock my vault"}
               </Button>
             ) : (
               <Button onClick={handleContinue} size="lg">

@@ -87,8 +87,11 @@ export default function Dashboard() {
   if (vault === undefined) {
     return (
       <div aria-busy="true" className="space-y-4">
-        <p className="sr-only">Opening your vault…</p>
-        <div className="h-80 animate-pulse rounded-3xl bg-deep/90" />
+        {/* Real words (not an empty box) so the heading is in the first HTML. */}
+        <div className="rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8">
+          <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">Opening your vault, one moment…</h1>
+          <p className="mt-2 text-white/85">Getting your check-in time and your people.</p>
+        </div>
         <div className="h-20 animate-pulse rounded-3xl bg-white" />
         <div className="h-20 animate-pulse rounded-3xl bg-white" />
       </div>
@@ -98,7 +101,7 @@ export default function Dashboard() {
   if (vault === null) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
-        <h1 className="headline text-3xl">You don&apos;t have a vault yet</h1>
+        <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">You don&apos;t have a vault yet</h1>
         <p className="mt-3 text-lg">Plan it once, and protect them always.</p>
         <div className="mt-6 flex flex-col items-center gap-3">
           <Button href="/create" size="lg">

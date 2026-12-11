@@ -1,12 +1,12 @@
 import Card from "@/components/ui/Card";
 import Reveal from "@/components/ui/Reveal";
 import HeartIcon from "@/components/icons/HeartIcon";
-import LockIcon from "@/components/icons/LockIcon";
+import VaultIcon from "@/components/icons/VaultIcon";
 import ClockIcon from "@/components/icons/ClockIcon";
 
 const FEATURES = [
   { Icon: HeartIcon, title: "Name your kin", text: "Mum, wife, brother. You choose." },
-  { Icon: LockIcon, title: "Lock your money", text: "Nobody can touch it, not even family." },
+  { Icon: VaultIcon, title: "Lock your money", text: "Nobody can touch it, not even family." },
   { Icon: ClockIcon, title: "Check in to stay protected", text: "One tap, once a month." },
 ];
 
