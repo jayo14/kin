@@ -4,7 +4,7 @@ Dec 11, 2026 · @John Samuel
 
 ## Problem and product
 
-Kin lets you save test USDC in a smart contract that passes it to someone you choose if you go quiet. It is a testnet prototype built for Lagos Hackathon: Build and ship onchain apps on 11 December 2026.
+Kin lets you save test SOL in a Solana program that passes it to someone you choose if you go quiet. It is a testnet prototype built for Lagos Hackathon: Build and ship onchain apps on 11 December 2026.
 
 **Problem:** families can be locked out of a loved one's money. One published account describes [more than three years of trying to access a late aunt's pension](https://www.zikoko.com/life/its-taken-us-three-years-and-counting-to-access-my-late-aunts-pension/). Kin does not recover bank or pension money. It covers only what is saved in Kin.
 
@@ -18,7 +18,7 @@ Kin lets you save test USDC in a smart contract that passes it to someone you ch
 
 **Success today**
 
-1. A full claim runs live on Base Sepolia in under 4 minutes.
+1. A full claim runs live on Solana devnet in under 4 minutes.
 2. An early claim visibly fails.
 3. An owner check-in cancels a pending claim.
 4. A judge completes a claim from a phone using a family card.
@@ -34,7 +34,8 @@ Build in priority order and finish each level before starting the next.
 | P0 | Three verifiers, 2 confirmations |
 | P1 | Family card (QR wallet for the heir) |
 | P1 | Calendar reminder file, "not a will" notice |
-| P2 | Backend mirror and activity history |
+| P1 | FastAPI service: plan status and deadlines |
+| P2 | Activity history from past transactions |
 | P2 | Split between several heirs |
 | Out | Mainnet, naira cash-out, email or SMS, death certificates, legal wills, hidden balances |
 
@@ -61,12 +62,12 @@ Every screen answers one question first: who gets the money, and what happens ne
 ### Owner sets up
 
 1. Reads the notice: testnet only, not a will, addresses and balance are public.
-2. Connects a wallet. The app switches it to Base Sepolia.
+2. Switches their Solana wallet to devnet (the app shows how), then connects it.
 3. Chooses the heir: creates a family card or pastes an address.
 4. Adds 3 verifier addresses, or skips with a clear warning.
 5. Picks timers. A "Demo mode" choice fills 60 s, 60 s, 180 s.
 6. Reviews a plain sentence of the rule, then creates the plan.
-7. Approves USDC and deposits.
+7. Deposits devnet SOL. There is no separate approval step.
 8. Downloads a calendar reminder.
 
 ### Owner stays in control
@@ -96,8 +97,8 @@ Every screen answers one question first: who gets the money, and what happens ne
 
 | Case | What the user is told or offered |
 | --- | --- |
-| Wrong network | Offer to switch |
-| No gas | Show the faucet link and the address to fund |
+| Wallet not on devnet | Show how to switch the wallet to devnet |
+| No SOL for fees (owner, heir or verifier) | Show the faucet link and the address to fund |
 | Wallet request rejected | Nothing changed; try again |
 | Slow transaction | Show pending with an explorer link; block double taps |
 | No internet | Say the check-in was not sent; never show it as done |
@@ -105,92 +106,93 @@ Every screen answers one question first: who gets the money, and what happens ne
 
 ## Architecture
 
-The app must work even if the backend is down, so the core flow reads and writes the contract directly.
+Transactions are signed in the browser and sent straight to the program, so money actions still work if the backend is down. FastAPI only reads.
 
-&#91;embedded content: Kin system architecture\]
+&#91;embedded content: Kin system architecture on Solana\]
 
 ### Tech stack
 
 | Layer | Choice |
 | --- | --- |
-| Contract | Solidity, OpenZeppelin (SafeERC20, ReentrancyGuard), Foundry; Remix as fallback |
-| Chain | Base Sepolia (chain ID 84532) |
-| Token | Test USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
-| Web | Next.js, TypeScript, wagmi, viem |
-| Family card | viem key generation and a QR code library |
-| Backend (P2) | Next.js API routes, Supabase Postgres |
-| Hosting | Vercel |
+| Program | Rust with Anchor 1.2; Solana Playground (beta.solpg.io) as fallback if local tools fail |
+| Chain | Solana devnet |
+| Money | Devnet SOL from the faucet |
+| Web | Next.js, TypeScript, Solana wallet adapter, `@anchor-lang/core` |
+| Family card | A Solana keypair made in the browser, and a QR code library |
+| Backend | Python, FastAPI, solders; no database |
+| Hosting | Vercel (web), Render (API) |
 
 ### Repository structure
 
 ```
 kin/
-  contracts/
-    src/KinVault.sol
-    test/KinVault.t.sol
-    script/Deploy.s.sol
+  programs/kin/src/lib.rs   the program and its rule tests
+  idl/kin.json              interface the web app imports
+  api/main.py               FastAPI service
   web/
-    app/            setup, owner, claim, verify
-    lib/            chain config, ABI, contract calls, family card
-    app/api/        events, history (P2)
-  supabase/schema.sql
-  README.md         rule, setup, contract address, libraries used
+    app/                    setup, owner, claim, verify
+    lib/                    program calls, family card
+  Anchor.toml
+  README.md                 rule, setup, program ID, libraries used
 ```
 
-## Contract specification
+## Program specification
 
-`KinVault` keeps one plan per owner address. Agree these names before anyone writes the web app.
+The `kin` program keeps one `Plan` account per owner, at an address derived from `plan` and the owner's wallet. The account holds the saved SOL itself. Agree these names before anyone writes the web app.
 
-```solidity
-struct Plan {
-  address heir;
-  address[3] verifiers;   // all zero = none
-  uint256 balance;
-  uint64 checkInPeriod;
-  uint64 gracePeriod;
-  uint64 fallbackWait;
-  uint64 lastCheckIn;
-  uint64 claimRequestedAt; // 0 = no claim
-  uint32 claimId;          // increases on every request and cancel
-  bool active;
+```rust
+#[account]
+pub struct Plan {
+    pub owner: Pubkey,
+    pub heir: Pubkey,
+    pub verifiers: [Pubkey; 3],  // all default = none
+    pub check_in_period: i64,
+    pub grace_period: i64,
+    pub fallback_wait: i64,
+    pub last_check_in: i64,
+    pub claim_requested_at: i64, // 0 = no claim
+    pub claim_id: u32,           // increases on every request and cancel
+    pub confirmed: [bool; 3],
+    pub bump: u8,
 }
 ```
 
-| Function | Caller | Conditions and effect |
+| Instruction | Signer | Conditions and effect |
 | --- | --- | --- |
-| `createPlan(heir, verifiers, checkIn, grace, fallback)` | Owner | No active plan; sets `lastCheckIn` |
-| `deposit(amount)` | Owner | Pulls USDC; counts as check-in |
-| `withdraw(amount)` | Owner | Amount within balance; counts as check-in |
-| `checkIn()` | Owner | Resets timer; cancels any claim |
-| `updatePeople(heir, verifiers)` | Owner | Counts as check-in |
-| `requestClaim(owner)` | Heir | Check-in period passed, balance above 0, no claim pending |
-| `confirm(owner, claimId)` | Verifier | Claim pending, ID matches, one confirmation each |
-| `finalizeClaim(owner)` | Heir | Release rule met; sends all USDC to heir and closes plan |
-| `getPlan(owner)`, `confirmations(owner)` | Anyone | Read only |
+| `create_plan(heir, verifiers, check_in, grace, fallback)` | Owner | Creates the account; sets `last_check_in` |
+| `deposit(amount)` | Owner | Moves SOL into the account; counts as check-in |
+| `withdraw(amount)` | Owner | Cannot go below the rent reserve; counts as check-in |
+| `check_in()` | Owner | Resets timer; cancels any claim |
+| `update_people(heir, verifiers)` | Owner | Counts as check-in |
+| `close_plan()` | Owner | Returns everything, rent included, and closes the plan |
+| `request_claim()` | Heir | Check-in period passed, money saved, no claim pending |
+| `confirm(claim_id)` | Verifier | Claim pending, ID matches, one confirmation each |
+| `finalize_claim()` | Heir | Release rule met; sends everything to the heir and closes the plan |
 
 **Release condition**, with `t` as the request time:
 
-- Verifiers set: (`now >= t + gracePeriod` and confirmations >= 2) or `now >= t + fallbackWait`
-- No verifiers: `now >= t + gracePeriod`
+- Verifiers set: (`now >= t + grace_period` and confirmations >= 2) or `now >= t + fallback_wait`
+- No verifiers: `now >= t + grace_period`
 
-**Validation:** heir is not zero or the owner. Verifiers are 3 distinct addresses, none the owner or heir, or all zero. `fallbackWait` is greater than `gracePeriod`. Each timer is at least 30 s.
+**Validation:** heir is not empty or the owner. Verifiers are 3 distinct wallets, none the owner or heir, or all empty. `fallback_wait` is greater than `grace_period`. Check-in and waiting periods are at least 30 s.
 
-**Events:** `PlanCreated`, `Deposited`, `Withdrawn`, `CheckedIn`, `PeopleUpdated`, `ClaimRequested`, `ClaimCancelled`, `ClaimConfirmed`, `Claimed`. Each indexes the owner.
+**Events:** `PlanCreated`, `Deposited`, `Withdrawn`, `CheckedIn`, `PeopleUpdated`, `ClaimRequested`, `ClaimConfirmed`, `Claimed`. Each carries the owner.
 
 ## Backend and data model
 
-The database is a readable copy of the chain, never the authority on money. It is P2, so skip it if the core flow is late.
+There is no database: the `Plan` account is the data. A small FastAPI service reads it from a devnet RPC and turns it into a status and deadlines. It holds no keys and signs nothing.
 
-&#91;embedded content: Kin backend entity relationships\]
+&#91;embedded content: Kin entity relationships\]
 
-Arrows point from one record to its many. No names, private keys or family card contents are stored.
+Only the Plan account is stored onchain; owner, heir and verifiers are wallet addresses inside it. No names, private keys or family card contents are stored.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /api/events` with a transaction hash | Server fetches the receipt from the chain, checks the contract address, then writes events and updates the plan |
-| `GET /api/plans/:owner/history` | Activity list for a plan |
+| `GET /health` | Service is up and which program ID it reads |
+| `GET /plans/{owner}` | Status, balance, deadlines and who can act next |
+| `GET /plans/{owner}/reminder.ics` | Calendar reminder before the check-in deadline |
 
-The server trusts only data it reads from the chain. Repeating a request changes nothing, because `tx_hash` and `log_index` are unique together. Enable row-level security and let only the server write.
+The web app can read the account directly too, so the demo does not depend on the service. Activity history (P2) would come from the account's past transactions.
 
 ## Family card, security and limits
 
@@ -198,7 +200,7 @@ The family card is a new wallet made in the owner's browser for an heir who has 
 
 1. The browser generates a key. It is never sent to a server or stored by Kin.
 2. The card's QR holds a claim link with the key after `#`, which browsers do not send to servers.
-3. The owner prints or saves it and sends a little test ETH to the card for claim fees.
+3. The owner prints or saves it and sends about 0.01 devnet SOL to the card for claim fees.
 4. The claim page loads no analytics or third-party scripts and clears the key from the address bar.
 
 | Risk | Mitigation | What remains |
@@ -209,22 +211,22 @@ The family card is a new wallet made in the owner's browser for an heir who has 
 | Card stolen | Claim still needs silence and waits; owner can replace the heir | After owner death, the holder may claim |
 | Card lost after owner death | Keep a second copy | Money is stuck |
 | Owner loses wallet | Restore from recovery phrase | Without it, only the heir path remains |
-| Contract bug | Tests, ReentrancyGuard, update state before transfer | Unaudited; testnet only |
+| Program bug | Rule tests, Anchor signer and account checks, overflow checks | Unaudited; testnet only |
 | Public data | Fresh wallet, no names onchain | Balance and addresses are visible |
 
 **Always say:** Kin is not a legal will, relatives may dispute it, and a blockchain cannot know that someone has died.
 
 ## Build plan, tests, demo and submission
 
-Freeze features at 15:30 and submit by 16:15; the hard stop is 17:00.
+Two people: you take the program and backend, and she takes the frontend. Get devnet SOL early, because the faucet is rate-limited, and check that Anchor builds on your laptop before you rely on it. Freeze features at 15:30 and submit by 16:15; the hard stop is 17:00.
 
-| By | Contract engineer | Web engineer | Third engineer | Lead |
-| --- | --- | --- | --- | --- |
-| 12:30 | Interface and ABI agreed | App shell, wallet, chain | Wallets funded | Repo, roles |
-| 13:30 | Tested and deployed | Owner flow | Heir and verifier flows | README draft |
-| 14:30 | Fixes | Full flow on phones | Family card | Test script |
-| 15:30 | Verify on explorer | Error states | Reminder file; backend only if free | Rehearse |
-| 16:15 | Support | Deploy final | Backup video | Submit |
+| By | You: program and backend | Her: frontend |
+| --- | --- | --- |
+| 12:30 | Repo, instruction names and IDL agreed | App shell, wallet on devnet |
+| 13:30 | Program tested and on devnet; wallets funded | Owner flow |
+| 14:30 | FastAPI status and reminder, family card logic | Heir and verifier flows |
+| 15:30 | Verify on explorer, README | Full flow on a phone, error states |
+| 16:15 | Backup video, submit | Final deploy, rehearse together |
 
 ### Acceptance tests
 
@@ -252,7 +254,7 @@ Freeze features at 15:30 and submit by 16:15; the hard stop is 17:00.
 | Criterion | Weight | Our proof |
 | --- | --- | --- |
 | Build and execution | 30% | Live claim on phones, tests, repo written today |
-| Theme fit | 25% | The contract holds the money and enforces the waits |
+| Theme fit | 25% | The program holds the money and enforces the waits |
 | Creativity | 20% | Family card plus warning-before-release |
 | Demo and clarity | 15% | One story, one rule, one judge as heir |
 | Community and fun | 10% | Volunteers act as verifiers; help another team |
@@ -260,7 +262,7 @@ Freeze features at 15:30 and submit by 16:15; the hard stop is 17:00.
 ### Submission checklist
 
 - [ ] Public repo link that judges can open
-- [ ] Short description with chain, contract address and explorer link
+- [ ] Short description with chain (Solana devnet), program ID and explorer link
 - [ ] Libraries, templates and AI assistants listed
 - [ ] No private keys or recovery phrases in the repo
 - [ ] Team of 4 at most, each able to explain the code
