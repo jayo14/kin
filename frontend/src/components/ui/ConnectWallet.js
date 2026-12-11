@@ -28,7 +28,7 @@ export default function ConnectWallet() {
       type="button"
       onClick={handleClick}
       aria-busy={busy || undefined}
-      className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold shadow-soft ring-1 ring-ink/10"
+      className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-ink/15 bg-white px-4 text-sm font-semibold hover:bg-sage"
     >
       {address ? (
         <>

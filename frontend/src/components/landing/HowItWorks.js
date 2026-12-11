@@ -13,7 +13,7 @@ export default function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-title"
-      className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-20 sm:px-8 sm:pb-28"
+      className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-20 sm:px-8 sm:pb-28"
     >
       <Reveal className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
         <div>
