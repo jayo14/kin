@@ -7,7 +7,7 @@ import UsersIcon from "@/components/icons/UsersIcon";
 const CARDS = [
   { Icon: ShieldIcon, title: "You are protected", sub: "Next check-in in 27 days", offset: "sm:ml-0", delay: "0s" },
   { Icon: UsersIcon, title: "2 of 3 confirmed", sub: "Trusted people", offset: "sm:ml-16", delay: "-2s" },
-  { Icon: CheckIcon, title: "Released to Mum", sub: "350 test USDC", offset: "sm:ml-6", delay: "-4s" },
+  { Icon: CheckIcon, title: "Released to Mum", sub: "0.35 test SOL", offset: "sm:ml-6", delay: "-4s" },
 ];
 
 export default function FloatingCards() {

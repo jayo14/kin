@@ -3,7 +3,7 @@ import PlanChecklist from "@/components/illustrations/PlanChecklist";
 
 const STEPS = [
   { title: "Name your kin", text: "Choose who gets your money, and how much each person gets." },
-  { title: "Lock your money", text: "Put test USDC in your vault. It stays yours while you check in." },
+  { title: "Lock your money", text: "Put test SOL in your vault. It stays yours while you check in." },
   { title: "Trusted people stand ready", text: "Pick 3 people you trust. 2 of them must confirm before anything moves." },
   { title: "Released to your kin", text: "If you stop checking in and they confirm, it goes straight to your kin." },
 ];

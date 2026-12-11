@@ -1,6 +1,6 @@
 // Chips come in two kinds.
 //
-// <Chip>: a small sage label, e.g. "Demo on test USDC".
+// <Chip>: a small sage label, e.g. "Live on Solana devnet".
 //   tone "mint" turns it into a badge (mint fill, ink text).
 //
 // <ChipOption>: a pill you can pick, built on a real radio button so it works

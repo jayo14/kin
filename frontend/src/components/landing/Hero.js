@@ -9,7 +9,7 @@ export default function Hero() {
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 sm:px-8 sm:pt-24 sm:pb-24 lg:grid-cols-[1.5fr_1fr]">
       <div>
-        <Chip className="mb-6">Demo on test USDC</Chip>
+        <Chip className="mb-6">Live on Solana devnet</Chip>
         <h1 className="headline text-[clamp(2.75rem,7vw,5.5rem)] lg:text-[clamp(3rem,5.4vw,5rem)]">
           If anything happens to you,{" "}
           <span className="accent marker text-blue">who</span> gets your money?

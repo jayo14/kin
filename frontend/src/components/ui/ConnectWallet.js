@@ -8,7 +8,7 @@ import { shortAddress } from "@/lib/format";
 import WalletIcon from "@/components/icons/WalletIcon";
 
 const pill =
-  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 text-sm font-semibold shadow-soft ring-1 ring-ink/10";
+  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-ink/15 bg-white px-4 text-sm font-semibold hover:bg-sage";
 
 // Connects the real Phantom wallet. Without Phantom it links to the download.
 export default function ConnectWallet() {

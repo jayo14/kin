@@ -32,7 +32,7 @@ const jetbrains = JetBrains_Mono({
 export const metadata = {
   title: "inheritKin · plan it once, protect them always",
   description:
-    "Your money, for your people, no fight. Lock test USDC in a vault, name your next of kin, and check in. A demo on test USDC.",
+    "Your money, for your people, no fight. Lock test SOL in a vault, name your next of kin, and check in. Live on Solana devnet.",
 };
 
 export const viewport = {
