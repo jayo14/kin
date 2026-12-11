@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+/* Brand colours (locked). Also mapped to Tailwind tokens below,
+   so you can write bg-ivory, text-ink, bg-mint, text-blue and so on. */
+:root {
+  --mint: #6ed3cb; /* Clay Wealth green: highlights only, I'm Alive */
+  --blue: #0a72b5; /* Trust & Will: buttons, links */
+  --ivory: #fdfdf1; /* Trust & Will warm cream: background everywhere */
+  --sage: #eef0e2; /* soft cards */
+  --deep: #0c2b26; /* dark band, status card */
+  --ink: #13181a; /* text */
+  --radius: 24px;
+}
+
+@theme inline {
+  --color-mint: var(--mint);
+  --color-blue: var(--blue);
+  --color-ivory: var(--ivory);
+  --color-sage: var(--sage);
+  --color-deep: var(--deep);
+  --color-ink: var(--ink);
+
+  /* Font variables are set by next/font in layout.js */
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-accent: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --shadow-soft: 0 12px 32px -14px rgba(12, 43, 38, 0.25);
+  --shadow-lift: 0 20px 40px -16px rgba(12, 43, 38, 0.32);
+}
+
+html {
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Visible keyboard focus everywhere: 2px blue outline, offset 2px. */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Headline style: Jakarta 800 with tight spacing. */
+.headline {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+/* Mint marker stripe under a key word. Mint covers only the bottom 40%,
+   so the text above still sits on ivory and keeps its contrast. */
+.marker {
+  background: linear-gradient(transparent 60%, var(--mint) 60%);
+  padding: 0 0.08em;
+}
+
+/* Fraunces italic accent word: one or two per screen only. */
+.accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* No grey flash on tap in mobile browsers (the press effect is below). */
+.btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard focus on a picked chip goes on the pill, since the radio is hidden. */
+.chip-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Form fields: white, rounded, 48px tall, 16px text (stops phones zooming in). */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1.5px solid rgba(19, 24, 26, 0.2);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.field::placeholder {
+  color: rgba(19, 24, 26, 0.45);
+}
+/* A field with a problem gets a thicker blue border and a soft sage fill (never red). */
+.field[aria-invalid="true"] {
+  border: 2px solid var(--blue);
+  background: var(--sage);
+}
+.field-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='%2313181A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+/* Share sliders: blue, with room for a thumb */
+.range {
+  accent-color: var(--blue);
+  min-height: 2.75rem;
+}
+
+/* Card hover: the deeper shadow lives on a pseudo-element and only its
+   opacity changes, so we animate just transform and opacity. */
+.card-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Motion (only when the user hasn't asked for less) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition-property: color, background-color, box-shadow, transform;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .card-lift {
+    transition: transform 200ms ease-out;
+  }
+  .card-lift::after {
+    transition: opacity 200ms ease-out;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
+  .card-lift:hover::after {
+    opacity: 1;
+  }
+
+  .progress-fill {
+    transition: transform 400ms ease-out;
+  }
+
+  /* Marquee: slide one full row left, then loop. Pauses on hover/button. */
+  .marquee-track {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Floating cards bob 6px over 6s. */
+  .float-card {
+    animation: bob 6s ease-in-out infinite;
+  }
+
+  /* Create flow: each new step slides in from the side it came from. */
+  .step-in-forward {
+    animation: slide-from-right 350ms ease-out;
+  }
+  .step-in-back {
+    animation: slide-from-left 350ms ease-out;
+  }
+
+  /* Success checkmark: the circle pops, then the tick draws itself. */
+  .check-pop {
+    transform-origin: center;
+    animation: pop 400ms ease-out both;
+  }
+  .check-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 500ms ease-out 300ms forwards;
+  }
+
+  /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 600ms ease-out,
+      transform 600ms ease-out;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* With reduced motion the strip doesn't move, so its pause button is pointless. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pause-wrap {
+    display: none;
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
