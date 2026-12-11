@@ -1,198 +1,257 @@
-// The ONLY file that talks to "the chain".
+// The ONLY file that talks to the chain.
 //
-// Right now it is a mock: the vault lives in the browser's localStorage and
-// a fake 600ms delay stands in for a network call, so loading states show.
-// When the smart contract is ready, replace the body of each function with
-// the real contract call. Every function already returns a Promise, so the
-// screens that use them won't need to change.
+// It uses the real kin program on Solana devnet, through @kin/sdk, and signs
+// with the user's Phantom wallet. Money is test SOL (devnet), not USDC: the
+// program keeps native SOL inside the vault account itself.
 //
-// These functions use localStorage, so only call them from client components
-// (in the browser), never from a Server Component.
+// Browser only. The Solana code is loaded with import() the first time it is
+// needed, so pages that never touch the chain do not download it.
 
-const VAULT_KEY = "inheritkin:vault";
-const WALLET_KEY = "inheritkin:wallet";
-const FAKE_DELAY_MS = 600;
+import { getWallet, signTransaction } from "./wallet";
 
-// TODO(contract): point at the real network's explorer.
-const EXPLORER_TX_URL = "https://sepolia.etherscan.io/tx/";
-const DEMO_TX_HASH = "0x9be2c4d17a0b3f58e6c21d9a7b4e0f13c8a65d2e97b1f04c6a3d8e5b2c7144af";
+export const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com";
+// Optional: point the app at a differently deployed copy of the kin program.
+const PROGRAM_ID = process.env.NEXT_PUBLIC_KIN_PROGRAM_ID || "";
+export const API_URL = process.env.NEXT_PUBLIC_KIN_API_URL || "";
+const LAMPORTS_PER_SOL = 1_000_000_000;
+const LABELS_KEY = "inheritkin:labels";
 
-// TODO(wallet): replace with a real wallet connection.
-const DEMO_WALLET = "0x2d91c4a7e8b3f05d6c1e9a2b7f4d8c3e5a6b0f17";
+// ---------- loading the Solana code ----------
 
-// Sample values for the demo (shown as a demo on test USDC, not real people).
-export const DEMO_VAULT_INPUT = {
-  kin: [
-    { name: "Adaeze Okafor", relationship: "Mother", address: "0x7f3a5e2b9c41d8a06f3e7b2c5d9a1e4f8b609c21" },
-    { name: "Chinedu Okafor", relationship: "Brother", address: "0x3c8d1a7e4b2f906c5e8a3d7b1f4c2e9a6d0b52e7" },
-  ],
-  splits: [70, 30],
-  amount: 500,
-  verifiers: [
-    { name: "Ngozi Eze", relationship: "Best friend", address: "0xa41c7e9b3d5f2068e1b4c7a9d3f5e2b8c6a01d34" },
-    { name: "Emeka Obi", relationship: "Pastor", address: "0x5b9e2d4f7a1c8063b5e9d2a4f7c1b8e3d6a95f18" },
-    { name: "Tunde Bakare", relationship: "Cousin", address: "0xe7d3b1a9c5f2048d6e1b7c3a9f5d2e8b4c07a6b2" },
-  ],
-  intervalSeconds: 30 * 24 * 60 * 60,
-  message: "Mum, this is for the shop rent. I love you.",
-};
-
-// ---------- private helpers ----------
-
-function wait(ms = FAKE_DELAY_MS) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+let loading = null;
+function load() {
+  if (!loading) {
+    loading = Promise.all([import("@kin/sdk"), import("@solana/web3.js")]).then(([sdk, web3]) => {
+      const connection = new web3.Connection(RPC_URL, "confirmed");
+      const programId = PROGRAM_ID ? new web3.PublicKey(PROGRAM_ID) : undefined;
+      return { sdk, web3, connection, kin: new sdk.KinClient(connection, programId) };
+    });
+  }
+  return loading;
 }
 
-function readVault() {
+// ---------- helpers ----------
+
+// Turns anything thrown (wallet, network, program) into an Error with a
+// sentence a person can read. The screens show error.message and error.hint.
+function friendly(sdk, error) {
+  const info = sdk.friendlyError(error);
+  const result = new Error(info.message);
+  result.name = info.name;
+  result.hint = info.hint;
+  return result;
+}
+
+// Signs with Phantom, sends, and waits until the network confirms.
+async function send(owner, ...instructions) {
+  const { sdk, web3, connection, kin } = await load();
   try {
-    return JSON.parse(window.localStorage.getItem(VAULT_KEY));
-  } catch {
-    return null;
+    const payer = new web3.PublicKey(owner);
+    const transaction = await kin.transaction(payer, ...instructions);
+    const signed = await signTransaction(transaction);
+    const signature = await connection.sendRawTransaction(signed.serialize());
+    await connection.confirmTransaction(
+      {
+        signature,
+        blockhash: transaction.recentBlockhash,
+        lastValidBlockHeight: transaction.lastValidBlockHeight,
+      },
+      "confirmed",
+    );
+    return { signature, explorerUrl: sdk.explorerUrl("tx", signature) };
+  } catch (error) {
+    throw friendly(sdk, error);
   }
 }
 
-function saveVault(vault) {
-  window.localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
-  return vault;
+async function requireWallet() {
+  const address = await getWallet();
+  if (!address) throw new Error("Connect your wallet first.");
+  return address;
 }
 
-function requireVault() {
-  const vault = readVault();
-  if (!vault) throw new Error("No vault yet. Create one first.");
-  return vault;
+export function solToLamports(sol) {
+  return Math.round(Number(sol) * LAMPORTS_PER_SOL);
 }
 
-// Works out the status from the vault data and the current time. It has no
-// delay, so the countdown can call it every second.
-export function statusOf(vault, now = Date.now()) {
-  if (!vault) return null;
-  if (vault.release) return "released";
-  const left = secondsLeft(vault, now);
-  if (left <= 0) return "expired";
-  if (left < vault.intervalSeconds * 0.2) return "due-soon";
-  return "protected";
+export function lamportsToSol(lamports) {
+  return lamports / LAMPORTS_PER_SOL;
 }
 
-// Seconds until the next check-in is due.
-export function secondsLeft(vault, now = Date.now()) {
-  const deadline = vault.lastCheckIn + vault.intervalSeconds * 1000;
-  return (deadline - now) / 1000;
+// A link to Solana Explorer on devnet. kind: "tx" or "address".
+export function explorerUrl(kind, value) {
+  return `https://explorer.solana.com/${kind}/${value}?cluster=devnet`;
+}
+
+// ---------- names ----------
+
+// The program only knows wallet addresses. Names are kept on this device so
+// the screens can say "Mum" instead of a long address.
+export function getLabels() {
+  try {
+    return JSON.parse(window.localStorage.getItem(LABELS_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLabels(people) {
+  const labels = getLabels();
+  for (const person of people) {
+    if (person.address) labels[person.address] = { name: person.name, relationship: person.relationship };
+  }
+  window.localStorage.setItem(LABELS_KEY, JSON.stringify(labels));
 }
 
 // ---------- the vault ----------
 
-// TODO(contract): replace with contract call.
-export async function createVault({ kin, amount, splits, verifiers, intervalSeconds, message }) {
-  await wait();
-  const now = Date.now();
-  return saveVault({
-    kin: kin.map((person, i) => ({ ...person, percent: splits[i] })),
-    amount: Number(amount),
-    verifiers: verifiers.map((person) => ({ ...person, confirmed: false })),
-    intervalSeconds,
-    message,
-    createdAt: now,
-    lastCheckIn: now,
-    release: null,
-  });
+// The timer choices. Each is { checkIn, wait, fallback } in seconds.
+// The program needs at least 30 seconds for check-in and wait.
+export async function timerPreset(name) {
+  const { sdk } = await load();
+  return name === "demo" ? sdk.DEMO_TIMERS : sdk.REAL_TIMERS;
 }
 
-// TODO(contract): replace with contract call.
-export async function getVault() {
-  await wait();
-  return readVault();
+// Creates the vault and locks the first deposit in one transaction.
+// `timers` is { checkInPeriod, gracePeriod, fallbackWait } in seconds.
+export async function createVault({ kin: kinAddress, verifiers, amount, timers, people = [] }) {
+  const owner = await requireWallet();
+  const { sdk, web3, kin } = await load();
+  let instructions;
+  try {
+    const ownerKey = new web3.PublicKey(owner);
+    instructions = [
+      await kin.createPlan({
+        owner: ownerKey,
+        heir: new web3.PublicKey(kinAddress),
+        verifiers: verifiers.length === 3 ? verifiers.map((v) => new web3.PublicKey(v)) : undefined,
+        timers,
+      }),
+      await kin.deposit(ownerKey, solToLamports(amount)),
+    ];
+  } catch (error) {
+    throw friendly(sdk, error);
+  }
+  const result = await send(owner, ...instructions);
+  saveLabels(people);
+  return result;
 }
 
-// I'm Alive: resets the countdown. TODO(contract): replace with contract call.
+// Reads a vault straight from the chain. Returns null when there is none.
+// Shape: { owner, kin, verifiers, confirmed, balance, phase, ... times in seconds }
+export async function getVault(ownerAddress) {
+  const { sdk, web3, kin } = await load();
+  try {
+    const snapshot = await kin.fetchSnapshot(new web3.PublicKey(ownerAddress));
+    if (!snapshot) return null;
+    const { plan, timeline } = snapshot;
+    const verifiers = plan.verifiers.filter((v) => !v.equals(sdk.EMPTY_KEY)).map((v) => v.toBase58());
+    return {
+      address: snapshot.address.toBase58(),
+      owner: plan.owner.toBase58(),
+      kin: plan.heir.toBase58(),
+      verifiers,
+      confirmed: plan.confirmed.slice(0, verifiers.length),
+      claimId: plan.claimId,
+      balance: lamportsToSol(snapshot.savedLamports),
+      balanceLamports: snapshot.savedLamports,
+      totalLamports: snapshot.totalLamports,
+      checkInPeriod: plan.checkInPeriod,
+      gracePeriod: plan.gracePeriod,
+      fallbackWait: plan.fallbackWait,
+      lastCheckIn: plan.lastCheckIn,
+      phase: timeline.phase,
+      confirmations: timeline.confirmations,
+      claimOpensAt: timeline.claimOpensAt,
+      releaseAt: timeline.releaseAt,
+      fallbackAt: timeline.fallbackAt,
+      earliestFinalizeAt: timeline.earliestFinalizeAt,
+      canRequest: timeline.canRequest,
+      canFinalize: timeline.canFinalize,
+      now: snapshot.now,
+      skew: snapshot.now - Math.floor(Date.now() / 1000),
+    };
+  } catch (error) {
+    throw friendly(sdk, error);
+  }
+}
+
+// 'protected' | 'due-soon' | 'expired' | 'claim-started' | 'ready'
+// Turns the program's phase into the words the screens use.
+export function statusOf(vault, now = Math.floor(Date.now() / 1000)) {
+  if (!vault) return null;
+  if (vault.phase === "claim_ready") return "ready";
+  if (vault.phase === "claim_pending") return "claim-started";
+  const left = vault.claimOpensAt - now;
+  if (left <= 0) return "expired";
+  if (left < vault.checkInPeriod * 0.2) return "due-soon";
+  return "protected";
+}
+
+export async function getStatus(ownerAddress) {
+  return statusOf(await getVault(ownerAddress));
+}
+
+// I'm Alive: resets the countdown and cancels any claim that was started.
 export async function checkIn() {
-  await wait();
-  const vault = requireVault();
-  vault.lastCheckIn = Date.now();
-  return saveVault(vault);
+  const owner = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(owner, await kin.checkIn(new web3.PublicKey(owner)));
 }
 
-// 'protected' | 'due-soon' | 'expired' | 'released'
-// TODO(contract): replace with contract call.
-export async function getStatus() {
-  await wait();
-  return statusOf(readVault());
+export async function addFunds(amount) {
+  const owner = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(owner, await kin.deposit(new web3.PublicKey(owner), solToLamports(amount)));
 }
 
-// Starts a short live countdown for the demo (20 seconds by default).
-// TODO(contract): replace with contract call.
-export async function startDemoTimer(seconds = 20) {
-  await wait();
-  const vault = requireVault();
-  vault.intervalSeconds = seconds;
-  vault.lastCheckIn = Date.now();
-  return saveVault(vault);
+export async function withdrawFunds(amount) {
+  const owner = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(owner, await kin.withdraw(new web3.PublicKey(owner), solToLamports(amount)));
 }
 
-// One trusted person confirms. TODO(contract): replace with contract call.
-export async function confirmRelease(personIndex) {
-  await wait();
-  const vault = requireVault();
-  vault.verifiers[personIndex].confirmed = true;
-  return saveVault(vault);
+// ---------- next of kin ----------
+
+// The kin asks for the money after the check-in time has passed.
+export async function requestRelease(ownerAddress) {
+  const heir = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(heir, await kin.requestClaim(new web3.PublicKey(heir), new web3.PublicKey(ownerAddress)));
 }
 
-// Sends the money to the kin once 2 of 3 trusted people have confirmed.
-// Returns { txHash, explorerUrl, payouts, before, after }.
-// TODO(contract): replace with contract call.
-export async function releaseFunds() {
-  await wait();
-  const vault = requireVault();
-  if (vault.release) return vault.release;
-
-  const confirmations = vault.verifiers.filter((v) => v.confirmed).length;
-  if (confirmations < 2) throw new Error("2 of 3 trusted people must confirm first.");
-
-  const payouts = vault.kin.map((person) => ({
-    ...person,
-    amount: (vault.amount * person.percent) / 100,
-  }));
-
-  vault.release = {
-    txHash: DEMO_TX_HASH,
-    explorerUrl: EXPLORER_TX_URL + DEMO_TX_HASH,
-    payouts,
-    before: { vault: vault.amount, kin: payouts.map(() => 0) },
-    after: { vault: 0, kin: payouts.map((p) => p.amount) },
-    releasedAt: Date.now(),
-  };
-  saveVault(vault);
-  return vault.release;
+// Sends the money to the kin once the waiting time (and 2 of 3 confirmations) allow it.
+export async function releaseFunds(ownerAddress) {
+  const heir = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(heir, await kin.finalizeClaim(new web3.PublicKey(heir), new web3.PublicKey(ownerAddress)));
 }
 
-// Demo only: makes the check-in look missed, as if the time ran out.
-// TODO(contract): not needed with the real contract (time passes on its own).
-export async function simulateMissedCheckIn() {
-  await wait();
-  const vault = requireVault();
-  vault.lastCheckIn = Date.now() - vault.intervalSeconds * 1000 - 1000;
-  return saveVault(vault);
+// ---------- trusted people ----------
+
+// One trusted person confirms. This moves no money.
+export async function confirmRelease(ownerAddress, claimId) {
+  const verifier = await requireWallet();
+  const { kin, web3 } = await load();
+  return send(verifier, await kin.confirm(new web3.PublicKey(verifier), new web3.PublicKey(ownerAddress), claimId));
 }
 
-// Demo only: creates the sample vault (Adaeze, 500 test USDC...) in one tap.
-export async function createDemoVault() {
-  return createVault(DEMO_VAULT_INPUT);
+// ---------- balances and history ----------
+
+// A wallet's SOL balance, to warn when there is not enough for fees.
+export async function getWalletBalance(address) {
+  const { web3, connection } = await load();
+  return lamportsToSol(await connection.getBalance(new web3.PublicKey(address)));
 }
 
-// Clears the vault so the demo can start again. Demo only.
-export async function resetVault() {
-  window.localStorage.removeItem(VAULT_KEY);
+// Past events for a vault, from the read-only API. Empty when no API is set up.
+export async function getActivity(ownerAddress) {
+  if (!API_URL) return [];
+  const response = await fetch(`${API_URL}/plans/${ownerAddress}/activity?limit=20`);
+  if (!response.ok) return [];
+  return (await response.json()).events;
 }
 
-// ---------- wallet ----------
-
-// TODO(wallet): replace with a real wallet connection.
-export async function connectWallet() {
-  await wait();
-  window.localStorage.setItem(WALLET_KEY, DEMO_WALLET);
-  return DEMO_WALLET;
-}
-
-// TODO(wallet): read the connected account from the wallet.
-export async function getWallet() {
-  return window.localStorage.getItem(WALLET_KEY);
+export function reminderUrl(ownerAddress) {
+  return API_URL ? `${API_URL}/plans/${ownerAddress}/reminder.ics` : "";
 }
