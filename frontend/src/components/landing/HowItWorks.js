@@ -1,4 +1,5 @@
 import Reveal from "@/components/ui/Reveal";
+import PlanChecklist from "@/components/illustrations/PlanChecklist";
 
 const STEPS = [
   { title: "Name your kin", text: "Choose who gets your money, and how much each person gets." },
@@ -14,10 +15,16 @@ export default function HowItWorks() {
       aria-labelledby="how-title"
       className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-20 sm:px-8 sm:pb-28"
     >
-      <Reveal>
-        <h2 id="how-title" className="headline text-[clamp(2rem,5vw,3.5rem)]">
-          How it works
-        </h2>
+      <Reveal className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+        <div>
+          <h2 id="how-title" className="headline text-[clamp(2rem,5vw,3.5rem)]">
+            How it works
+          </h2>
+          <p className="mt-3 max-w-md text-lg text-ink/80">
+            Set it up once in a few minutes. After that, one tap a month keeps it ready.
+          </p>
+        </div>
+        <PlanChecklist className="h-auto w-full max-w-[240px] md:max-w-[300px]" />
       </Reveal>
       <ol className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((step, i) => (
