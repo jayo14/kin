@@ -181,6 +181,15 @@ body {
     transition: transform 400ms ease-out;
   }
 
+  /* Marquee: slide one full row left, then loop. Pauses on hover/button. */
+  .marquee-track {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
+  }
+
   /* Floating cards bob 6px over 6s. */
   .float-card {
     animation: bob 6s ease-in-out infinite;
@@ -216,6 +225,23 @@ body {
     animation: glow 2.4s ease-in-out infinite;
   }
 
+  /* Release screen: each part rises in as the story moves on. */
+  .rise-in {
+    animation: rise 600ms ease-out both;
+  }
+  /* A trusted person who hasn't confirmed yet: a soft waiting pulse. */
+  .waiting-dot {
+    animation: glow 1.6s ease-in-out infinite;
+  }
+  /* The letter rises out of the envelope, then the note unfolds. */
+  .message-reveal .envelope-letter {
+    animation: letter-up 900ms ease-out 700ms both;
+  }
+  .message-reveal .message-note {
+    transform-origin: top center;
+    animation: unfold 600ms ease-out 1400ms both;
+  }
+
   /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
   .reveal {
     opacity: 0;
@@ -227,6 +253,12 @@ body {
   .reveal.is-visible {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -285,5 +317,32 @@ body {
   }
   50% {
     opacity: 0.55;
+  }
+}
+
+/* With reduced motion the strip doesn't move, so its pause button is pointless. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pause-wrap {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes letter-up {
+  from {
+    transform: translateY(40px);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
   }
 }

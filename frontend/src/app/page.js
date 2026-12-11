@@ -1,5 +1,6 @@
 import Nav from "@/components/landing/Nav";
 import Hero from "@/components/landing/Hero";
+import Marquee from "@/components/landing/Marquee";
 import FeatureCards from "@/components/landing/FeatureCards";
 import HowItWorks from "@/components/landing/HowItWorks";
 import DarkBand from "@/components/landing/DarkBand";
@@ -15,6 +16,7 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
+        <Marquee />
         <FeatureCards />
         <HowItWorks />
         <DarkBand />

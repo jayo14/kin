@@ -32,7 +32,7 @@ The topic is death, but the app must feel warm, calm, safe and human. Never a da
 
 Target Lighthouse mobile 95+ for Performance, Accessibility and Best Practices.
 
-- Server Components by default. `"use client"` only for: I'm Alive button, countdown and demo timer, create-flow stepper, scroll-reveal wrapper, wallet pill. Keep them small and at the bottom of the tree.
+- Server Components by default. `"use client"` only for: I'm Alive button, countdown and demo timer, create-flow stepper, scroll-reveal wrapper, marquee pause control, wallet pill. Keep them small and at the bottom of the tree.
 - Put a short comment above every `"use client"` explaining why it needs the browser (the user is learning Next.js).
 - All images are SVG (no PNG/JPG/WebP). Icons are hand-written inline SVG components in `src/components/icons/` using `currentColor`. Each SVG under 4 KB, with width and height set.
 - Favicon: `src/app/icon.svg`. No external scripts, analytics or embeds.
@@ -62,11 +62,11 @@ Shield outline with a tree inside: one trunk, three branches ending in round dot
 
 ## Motion
 
-All motion inside `@media (prefers-reduced-motion: no-preference)`.
+All motion inside `@media (prefers-reduced-motion: no-preference)`; marquee stops when reduced motion is on.
 
 - Scroll reveal: fade + slide up 24px, IntersectionObserver threshold 0.15, once.
 - Floating cards on dark band: bob 6px over 6s ease-in-out, out of step.
-- No marquee on the landing page (removed at the user's request).
+- Marquee: ivory, ink text, mint ✦, pure CSS, duplicated content, pauses on hover, with a pause button.
 - Card hover: lift 4px, deeper shadow, 200ms ease-out.
 - Create flow steps slide horizontally. I'm Alive: scale 0.96, ripple, self-drawing checkmark.
 

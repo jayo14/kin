@@ -1,15 +1,16 @@
 import AppHeader from "@/components/ui/AppHeader";
+import ReleaseSequence from "@/components/release/ReleaseSequence";
 
-// Placeholder until step 6 builds the real release screen.
 export const metadata = { title: "Released · inheritKin" };
 
+// Server Component: the header is plain HTML; the release story itself
+// (ReleaseSequence) plays in the browser.
 export default function ReleasePage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto max-w-xl px-5 py-16">
-        <h1 className="headline text-4xl">No check-in was received.</h1>
-        <p className="mt-4">The release screen is coming next.</p>
+      <main className="mx-auto max-w-xl px-5 pt-6 pb-16">
+        <ReleaseSequence />
       </main>
     </>
   );
