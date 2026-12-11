@@ -25,7 +25,8 @@ export default function Hero() {
           <p className="pl-2 text-sm text-ink/75">Free to try · No lawyer needed</p>
         </div>
       </div>
-      <HeroIllustration className="mx-auto h-auto w-full max-w-[340px] lg:max-w-[420px]" />
+      {/* Laptop and up only: on phones the headline gets the whole screen */}
+      <HeroIllustration className="mx-auto hidden h-auto w-full max-w-[420px] lg:block" />
     </section>
   );
 }

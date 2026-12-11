@@ -29,7 +29,6 @@ export default function StepCheckIn({ headingRef, intervalSeconds, message, onIn
               value={option.seconds}
               checked={intervalSeconds === option.seconds}
               onChange={() => onInterval(option.seconds)}
-              className={option.seconds < DAY ? "border-2 border-dashed border-ink/30" : ""}
             >
               {option.label}
             </ChipOption>

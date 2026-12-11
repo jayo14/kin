@@ -8,7 +8,7 @@ export default function Nav() {
     <header className="mx-auto max-w-6xl px-4 pt-4 sm:px-8 sm:pt-6">
       <nav
         aria-label="Main"
-        className="flex items-center justify-between gap-3 rounded-full bg-white py-2 pr-2 pl-4 shadow-soft"
+        className="flex items-center justify-between gap-3 md:rounded-full md:bg-white md:py-2 md:pr-2 md:pl-4 md:shadow-soft"
       >
         <Link href="/" className="rounded-full" aria-label="inheritKin home">
           <Logo variant="compact" height={30} />
@@ -25,7 +25,8 @@ export default function Nav() {
             </a>
           </li>
         </ul>
-        <Button href="/create" className="px-5 text-[0.95rem]">
+        {/* Small on phones so it fits next to the logo; full size from tablets up */}
+        <Button href="/create" size="sm" className="sm:min-h-12 sm:px-6 sm:text-base">
           Create your vault
         </Button>
       </nav>

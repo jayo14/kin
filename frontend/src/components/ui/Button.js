@@ -7,7 +7,7 @@ import Link from "next/link";
 //          "alive"   = mint with ink text, only for I'm Alive
 //          "outline" = white with an ink border, quiet secondary actions
 //          "ghost"   = text only, for Back
-// size:    "md" (48px tall) or "lg" (56px tall). Both clear the 44px tap rule.
+// size:    "sm" (44px), "md" (48px) or "lg" (56px). All clear the 44px tap rule.
 
 const VARIANTS = {
   primary: "bg-blue text-white hover:bg-[#08649f]",
@@ -17,6 +17,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
+  sm: "min-h-11 px-4 text-sm",
   md: "min-h-12 px-6 text-base",
   lg: "min-h-14 px-8 text-lg",
 };
