@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Brand colours (locked). Also mapped to Tailwind tokens below,
+   so you can write bg-ivory, text-ink, bg-mint, text-blue and so on. */
+:root {
+  --mint: #6ed3cb; /* Clay Wealth green: highlights only, I'm Alive */
+  --blue: #0a72b5; /* Trust & Will: buttons, links */
+  --ivory: #fdfdf1; /* Trust & Will warm cream: background everywhere */
+  --sage: #eef0e2; /* soft cards */
+  --deep: #0c2b26; /* dark band, status card */
+  --ink: #13181a; /* text */
+  --radius: 24px;
+}
+
+@theme inline {
+  --color-mint: var(--mint);
+  --color-blue: var(--blue);
+  --color-ivory: var(--ivory);
+  --color-sage: var(--sage);
+  --color-deep: var(--deep);
+  --color-ink: var(--ink);
+
+  /* Font variables are set by next/font in layout.js */
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-accent: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --shadow-soft: 0 12px 32px -14px rgba(12, 43, 38, 0.25);
+  --shadow-lift: 0 20px 40px -16px rgba(12, 43, 38, 0.32);
+}
+
+html {
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Visible keyboard focus everywhere: 2px blue outline, offset 2px. */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Headline style: Jakarta 800 with tight spacing. */
+.headline {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+/* Mint marker stripe under a key word. Mint covers only the bottom 40%,
+   so the text above still sits on ivory and keeps its contrast. */
+.marker {
+  background: linear-gradient(transparent 60%, var(--mint) 60%);
+  padding: 0 0.08em;
+}
+
+/* Fraunces italic accent word: one or two per screen only. */
+.accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
