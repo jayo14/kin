@@ -60,6 +60,7 @@ def test_plan_status_with_claim(client, rpc):
     assert heir_actions == [
         {
             "role": "heir",
+            "wallet": HEIR,
             "action": "finalize_claim",
             "available_now": True,
             "available_at": None,

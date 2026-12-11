@@ -95,18 +95,21 @@ def next_actions(plan: Plan, phase: Phase, saved: int, now: int) -> list[NextAct
     actions = [
         NextAction(
             role=Role.owner,
+            wallet=plan.owner,
             action=Action.check_in,
             available_now=True,
             description=f"{owner_note}Resets the check-in timer.",
         ),
         NextAction(
             role=Role.owner,
+            wallet=plan.owner,
             action=Action.deposit,
             available_now=True,
             description="Saves more SOL. Counts as a check-in.",
         ),
         NextAction(
             role=Role.owner,
+            wallet=plan.owner,
             action=Action.withdraw,
             available_now=saved > 0,
             description="Takes saved SOL back. Counts as a check-in.",
@@ -117,6 +120,7 @@ def next_actions(plan: Plan, phase: Phase, saved: int, now: int) -> list[NextAct
         actions.append(
             NextAction(
                 role=Role.heir,
+                wallet=plan.heir,
                 action=Action.request_claim,
                 available_now=phase is Phase.claimable and saved > 0,
                 available_at=None if opens.passed else opens,
@@ -135,6 +139,7 @@ def next_actions(plan: Plan, phase: Phase, saved: int, now: int) -> list[NextAct
                 actions.append(
                     NextAction(
                         role=Role.verifier,
+                        wallet=verifier,
                         action=Action.confirm,
                         available_now=True,
                         description=(
@@ -147,6 +152,7 @@ def next_actions(plan: Plan, phase: Phase, saved: int, now: int) -> list[NextAct
     actions.append(
         NextAction(
             role=Role.heir,
+            wallet=plan.heir,
             action=Action.finalize_claim,
             available_now=phase is Phase.claim_ready,
             available_at=None if phase is Phase.claim_ready else at,

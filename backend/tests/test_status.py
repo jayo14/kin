@@ -76,6 +76,8 @@ def test_pending_claim_one_confirmation():
     assert acts[(Role.verifier, Action.confirm)]
     confirms = [a for a in s.next_actions if a.action is Action.confirm]
     assert len(confirms) == 2  # verifier 1 already confirmed
+    assert [a.wallet for a in confirms] == list(plan.verifiers[1:])
+    assert acts[(Role.owner, Action.check_in)].wallet == OWNER
     assert "1 of 2" in s.summary
     assert "Cancels the pending claim" in acts[(Role.owner, Action.check_in)].description
 

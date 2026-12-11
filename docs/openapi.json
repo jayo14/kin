@@ -643,6 +643,11 @@
           "role": {
             "$ref": "#/components/schemas/Role"
           },
+          "wallet": {
+            "type": "string",
+            "title": "Wallet",
+            "description": "The wallet that must sign this action"
+          },
           "action": {
             "$ref": "#/components/schemas/Action"
           },
@@ -669,6 +674,7 @@
         "type": "object",
         "required": [
           "role",
+          "wallet",
           "action",
           "available_now",
           "description"

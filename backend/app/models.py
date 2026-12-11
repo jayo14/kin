@@ -75,6 +75,7 @@ class ClaimStatus(BaseModel):
 
 class NextAction(BaseModel):
     role: Role
+    wallet: str = Field(description="The wallet that must sign this action")
     action: Action
     available_now: bool
     available_at: Moment | None = Field(
