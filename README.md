@@ -60,6 +60,53 @@ Call them **A** (the owner) and **B** (the next of kin).
 Everything in that run is a real devnet transaction. Nothing is simulated except which two
 of the three demo trusted wallets approve, which the demo button picks for you.
 
+## Clone and run it
+
+You need Git, Node 22 or newer, and pnpm (`corepack enable`, or `npm i -g pnpm`). Python 3.13
+is only for the optional backend. Rust and Solana tools are only for changing the program.
+
+**1. Clone**
+
+```bash
+git clone https://github.com/jayo14/kin.git
+cd kin
+```
+
+**2. Frontend** (this is all you need; it talks to the program that is already live on devnet)
+
+```bash
+cd frontend
+pnpm install
+pnpm dev                 # open http://localhost:3000
+```
+
+Use Phantom on Solana devnet and follow "Try it in about 3 minutes" above.
+
+**3. Backend** (optional: activity history and the calendar reminder)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload    # API docs at http://127.0.0.1:8000/docs
+```
+
+To show it in the web app, create `frontend/.env.local` containing
+`NEXT_PUBLIC_KIN_API_URL=http://127.0.0.1:8000` and restart `pnpm dev`.
+
+**4. Solana program** (optional: it is already deployed, you only need this to change it)
+
+```bash
+cd contracts
+cargo build-sbf --arch v3 --manifest-path programs/kin/Cargo.toml
+cargo test
+```
+
+This needs Rust, the Solana CLI and Anchor 1.2.2. See [contracts/README.md](contracts/README.md)
+for the toolchain and for deploying your own copy to devnet. A new deploy gets a new program ID,
+so run `scripts/sync.sh` afterwards.
+
 ## What is real, and what is not
 
 | Real, on Solana devnet | Not built |
@@ -122,36 +169,21 @@ kin/
   render.yaml           API hosting on Render
 ```
 
-## Run it yourself
+## Build and test everything
 
 ```bash
-# Web app
-cd frontend
-pnpm install
-pnpm dev                          # http://localhost:3000
-```
-
-Optional settings are in `frontend/.env.example`. To rebuild and test the program, SDK and API:
-
-```bash
-# Program: build and run all program tests
-cd contracts
-cargo build-sbf --arch v3 --manifest-path programs/kin/Cargo.toml
-cargo test
+# Program
+cd contracts && cargo build-sbf --arch v3 --manifest-path programs/kin/Cargo.toml && cargo test && cd ..
 
 # SDK
-cd sdk && npm install && npm test && cd ../..
+cd contracts/sdk && npm install && npm test && cd ../..
 
 # API
-cd backend
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt pytest
-python -m pytest
-uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
+cd backend && python3 -m pytest && cd ..
 ```
 
-See [contracts/README.md](contracts/README.md) for the toolchain, the live end-to-end run
-against a local validator, and deploying to devnet.
+See [contracts/README.md](contracts/README.md) for the live end-to-end run against a local
+validator. Optional web settings are in `frontend/.env.example`.
 
 ## Tests
 
