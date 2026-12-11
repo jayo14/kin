@@ -1,0 +1,20 @@
+# Render blueprint for the Kin API (PRD: Render hosts the API).
+services:
+  - type: web
+    name: kin-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: KIN_RPC_URL
+        value: https://api.devnet.solana.com
+      - key: KIN_CLUSTER
+        value: devnet
+      - key: KIN_WEB_URL
+        sync: false
+      - key: KIN_CORS_ORIGINS
+        sync: false

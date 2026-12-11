@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+kin = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
+
+[programs.devnet]
+kin = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
