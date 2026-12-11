@@ -11,7 +11,7 @@ once running.
 ```bash
 cd backend
 python -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt pytest
 cp .env.example .env          # optional
 uvicorn app.main:app --reload
 ```

@@ -69,7 +69,7 @@ cd sdk && npm install && npm test && cd ../..
 # API
 cd backend
 python -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt pytest
 python -m pytest
 uvicorn app.main:app --reload     # http://127.0.0.1:8000/docs
 ```
