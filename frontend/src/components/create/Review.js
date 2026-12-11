@@ -37,7 +37,7 @@ function PersonLine({ person }) {
 
 // The review screen: everything on cards before "Lock my vault".
 export default function Review({ headingRef, data, onEdit }) {
-  const { kin, amount, verifiers, intervalId } = data;
+  const { ownerName, kin, amount, verifiers, intervalId } = data;
   const interval = INTERVALS.find((option) => option.id === intervalId);
 
   return (
@@ -46,6 +46,10 @@ export default function Review({ headingRef, data, onEdit }) {
         <StepHeading ref={headingRef}>Here&apos;s your vault</StepHeading>
         <p className="mt-3 text-lg">Take a moment to check everything. Phantom will ask you to approve it.</p>
       </div>
+
+      <ReviewCard title="You" onEdit={() => onEdit(0)}>
+        <p className="font-semibold">{ownerName}</p>
+      </ReviewCard>
 
       <ReviewCard title="Next of kin" onEdit={() => onEdit(0)}>
         <ul>

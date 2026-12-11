@@ -11,3 +11,12 @@ export function useOwnerParam() {
     () => null,
   );
 }
+
+// Reads ?name=<text> from the page address: the owner's name, if the link has one.
+export function useOwnerName() {
+  return useSyncExternalStore(
+    never,
+    () => new URLSearchParams(window.location.search).get("name") || "",
+    () => "",
+  );
+}

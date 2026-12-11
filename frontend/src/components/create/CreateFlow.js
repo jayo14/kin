@@ -48,6 +48,7 @@ export default function CreateFlow() {
 
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(null); // null = first view, no slide
+  const [ownerName, setOwnerName] = useState("");
   const [kin, setKin] = useState(blankPerson());
   const [amount, setAmount] = useState("");
   const [verifiers, setVerifiers] = useState([blankPerson(), blankPerson(), blankPerson()]);
@@ -89,6 +90,7 @@ export default function CreateFlow() {
   function resetForm() {
     setStep(0);
     setDirection(null);
+    setOwnerName("");
     setKin(blankPerson());
     setAmount("");
     setVerifiers([blankPerson(), blankPerson(), blankPerson()]);
@@ -116,6 +118,7 @@ export default function CreateFlow() {
   function validate(current) {
     const found = {};
     if (current === 0) {
+      if (!ownerName.trim()) found["owner-name"] = "Please add your name.";
       checkPeople([kin], "kin", found, wallet ? [wallet] : []);
     }
     if (current === 1) {
@@ -187,7 +190,7 @@ export default function CreateFlow() {
           gracePeriod: timers.gracePeriod,
           fallbackWait: timers.fallbackWait,
         },
-        people: [kin, ...verifiers].map((p) => ({ ...p, address: p.address.trim() })),
+        people: [{ name: ownerName.trim(), relationship: "Owner", address }, kin, ...verifiers].map((p) => ({ ...p, address: p.address.trim() })),
       });
       setReceipt(result);
       goTo(SUCCESS, "forward");
@@ -217,7 +220,18 @@ export default function CreateFlow() {
 
   // ----- screens -----
   const screens = [
-    <StepKin key="kin" headingRef={headingRef} kin={kin} errors={errors} onPersonChange={updateKin} />,
+    <StepKin
+      key="kin"
+      headingRef={headingRef}
+      ownerName={ownerName}
+      kin={kin}
+      errors={errors}
+      onOwnerName={(v) => {
+        setOwnerName(v);
+        clearError("owner-name");
+      }}
+      onPersonChange={updateKin}
+    />,
     <StepAmount
       key="amount"
       headingRef={headingRef}
@@ -241,7 +255,7 @@ export default function CreateFlow() {
     <Review
       key="review"
       headingRef={headingRef}
-      data={{ kin, amount, verifiers, intervalId }}
+      data={{ ownerName, kin, amount, verifiers, intervalId }}
       onEdit={(s) => goTo(s, "back")}
     />,
     <Success key="success" headingRef={headingRef} receipt={receipt} onLeave={resetForm} />,

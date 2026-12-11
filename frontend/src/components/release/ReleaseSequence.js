@@ -21,7 +21,7 @@ import BalanceCards from "./BalanceCards";
 import ProofBox from "./ProofBox";
 import FullRecord from "./FullRecord";
 import ActionError from "./ActionError";
-import { useOwnerParam } from "./useOwnerParam";
+import { useOwnerName, useOwnerParam } from "./useOwnerParam";
 
 function Panel({ title, children }) {
   return (
@@ -58,6 +58,7 @@ function ConfirmRow({ index, address, confirmed, done }) {
 // then collect it. Open from the link the owner shared: /release?owner=<address>
 export default function ReleaseSequence() {
   const owner = useOwnerParam();
+  const ownerName = useOwnerName();
   const { address, ready } = useWallet();
   const { vault, loading, error: loadError, refresh } = useVault(owner || null);
   const now = useChainNow(vault);
@@ -184,7 +185,8 @@ export default function ReleaseSequence() {
     <div className="space-y-8">
       <section aria-labelledby="missed-title" className="rise-in rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8">
         <p className="mb-2 text-sm font-semibold text-white/75">
-          Vault of <span className="font-mono">{shortAddress(owner)}</span>
+          Vault of {ownerName && <strong>{ownerName} </strong>}
+          <span className="font-mono">{shortAddress(owner)}</span>
         </p>
         <h1 id="missed-title" className="headline text-[clamp(1.75rem,7vw,2.5rem)]">
           {!claiming && opensIn > 0 ? "The owner is still checking in." : "No check-in was received."}

@@ -11,7 +11,7 @@ import { confirmRelease } from "@/lib/vault";
 import { formatSOL, shortAddress } from "@/lib/format";
 import { useVault, useWallet } from "@/lib/useVault";
 import ActionError from "./ActionError";
-import { useOwnerParam } from "./useOwnerParam";
+import { useOwnerName, useOwnerParam } from "./useOwnerParam";
 
 function Panel({ title, children }) {
   return (
@@ -25,6 +25,7 @@ function Panel({ title, children }) {
 // For a trusted person: confirm that the owner cannot respond. Moves no money.
 export default function VerifyFlow() {
   const owner = useOwnerParam();
+  const ownerName = useOwnerName();
   const { address, ready } = useWallet();
   const { vault, loading, refresh } = useVault(owner || null);
   const [busy, setBusy] = useState(false);
@@ -85,7 +86,8 @@ export default function VerifyFlow() {
     <div className="space-y-5 pb-16">
       <section className="rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8" aria-live="polite">
         <p className="text-sm font-semibold text-white/75">
-          You are a trusted person for the vault of <span className="font-mono">{shortAddress(owner)}</span>
+          You are a trusted person for the vault of {ownerName && <strong>{ownerName} </strong>}
+          <span className="font-mono">{shortAddress(owner)}</span>
         </p>
         <h1 className="headline mt-1 text-[clamp(2rem,7vw,2.75rem)]">
           {formatSOL(vault.balance)} is in this vault

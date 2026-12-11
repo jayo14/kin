@@ -116,7 +116,9 @@ export default function Dashboard() {
       <ShareCard vault={vault} />
       <ActivityList owner={vault.owner} refreshKey={vault.lastCheckIn + vault.claimId + vault.totalLamports} />
       <p className="text-center text-sm text-ink/75">
-        Signed in as <span className="font-mono">{shortAddress(address)}</span>. Only this wallet can check in for this vault.
+        Signed in as{" "}
+        {labels[address] && <strong>{labels[address].name} </strong>}
+        <span className="font-mono">{shortAddress(address)}</span>. Only this wallet can check in for this vault.
       </p>
       <p className="text-center">
         <Chip>Live on Solana devnet</Chip>
