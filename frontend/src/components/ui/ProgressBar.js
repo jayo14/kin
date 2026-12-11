@@ -1,13 +1,14 @@
 // "Step 1 of 4" with a mint fill. The fill grows with transform: scaleX
 // (not width), so the browser animates it smoothly without relayout.
 
-export default function ProgressBar({ step, total, className = "" }) {
+// `label` replaces the "Step 1 of 4" text, e.g. "Review".
+export default function ProgressBar({ step, total, label, className = "" }) {
   const fraction = Math.min(Math.max(step / total, 0), 1);
 
   return (
     <div className={className}>
       <p className="mb-2 text-sm font-semibold" aria-live="polite">
-        Step {step} of {total}
+        {label || `Step ${step} of ${total}`}
       </p>
       <div
         role="progressbar"
@@ -15,7 +16,7 @@ export default function ProgressBar({ step, total, className = "" }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={step}
-        aria-valuetext={`Step ${step} of ${total}`}
+        aria-valuetext={label || `Step ${step} of ${total}`}
         className="h-2 overflow-hidden rounded-full bg-sage"
       >
         <div

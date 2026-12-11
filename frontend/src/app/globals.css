@@ -79,6 +79,40 @@ body {
   outline-offset: 2px;
 }
 
+/* Form fields: white, rounded, 48px tall, 16px text (stops phones zooming in). */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1.5px solid rgba(19, 24, 26, 0.2);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.field::placeholder {
+  color: rgba(19, 24, 26, 0.45);
+}
+/* A field with a problem gets a thicker blue border and a soft sage fill (never red). */
+.field[aria-invalid="true"] {
+  border: 2px solid var(--blue);
+  background: var(--sage);
+}
+.field-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='%2313181A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+/* Share sliders: blue, with room for a thumb */
+.range {
+  accent-color: var(--blue);
+  min-height: 2.75rem;
+}
+
 /* Card hover: the deeper shadow lives on a pseudo-element and only its
    opacity changes, so we animate just transform and opacity. */
 .card-lift::after {
@@ -131,6 +165,25 @@ body {
     animation: bob 6s ease-in-out infinite;
   }
 
+  /* Create flow: each new step slides in from the side it came from. */
+  .step-in-forward {
+    animation: slide-from-right 350ms ease-out;
+  }
+  .step-in-back {
+    animation: slide-from-left 350ms ease-out;
+  }
+
+  /* Success checkmark: the circle pops, then the tick draws itself. */
+  .check-pop {
+    transform-origin: center;
+    animation: pop 400ms ease-out both;
+  }
+  .check-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 500ms ease-out 300ms forwards;
+  }
+
   /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
   .reveal {
     opacity: 0;
@@ -165,5 +218,32 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-pause-wrap {
     display: none;
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }

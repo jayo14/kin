@@ -30,7 +30,7 @@ export default function Button({
   ...rest
 }) {
   const classes = [
-    "btn inline-flex items-center justify-center gap-2 rounded-full font-semibold",
+    "btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold",
     "transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
     VARIANTS[variant],
     SIZES[size],
