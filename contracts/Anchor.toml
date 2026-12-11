@@ -5,10 +5,10 @@ anchor_version = "1.2.2"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-kin = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
-
 [programs.devnet]
+kin = "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd"
+
+[programs.localnet]
 kin = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
 
 [provider]
@@ -17,3 +17,5 @@ wallet = "~/.config/solana/id.json"
 
 [scripts]
 test = "cargo test"
+
+[hooks]

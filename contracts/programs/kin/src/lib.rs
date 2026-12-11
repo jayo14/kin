@@ -15,7 +15,7 @@ use errors::KinError;
 use events::*;
 use state::*;
 
-declare_id!("BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D");
+declare_id!("DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd");
 
 #[program]
 pub mod kin {
