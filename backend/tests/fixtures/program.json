@@ -1,0 +1,149 @@
+{
+  "heir": "7h9iBCXPPvSPrQMMSTnwHhidpHb6XQxJPWDJm7xUASPJ",
+  "owner": "Dvs9VksjeYB8Ns43eYqXFnLofsA2D2Qf39LGJ5koLc9t",
+  "plan_address": "9eSvYkiQkBL5TYycQV3jseeTGgxx2LiQd1ZiQ6nJMgL5",
+  "program_id": "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D",
+  "rent_reserve": 885800,
+  "snapshots": [
+    {
+      "data": "oef7dwIMogLAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JVMaIQ0EjWdbkzjos2N1b5K4BQkebC0lhEs7oz6mjaTUXs/VUYNXWHnW8CUbKt00us347cr8T9bXIbtGv3NTQo7OdnyDRMyrxj4s2GKo80SN/vZEWpXi+TiiX7vvRm/DTPAAAAAAAAAA8AAAAAAAAALQAAAAAAAAAQEIPAAAAAAAAAAAAAAAAAAAAAAAAAAD+",
+      "label": "active",
+      "lamports": 2000885800,
+      "now": 1000000
+    },
+    {
+      "data": "oef7dwIMogLAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JVMaIQ0EjWdbkzjos2N1b5K4BQkebC0lhEs7oz6mjaTUXs/VUYNXWHnW8CUbKt00us347cr8T9bXIbtGv3NTQo7OdnyDRMyrxj4s2GKo80SN/vZEWpXi+TiiX7vvRm/DTPAAAAAAAAAA8AAAAAAAAALQAAAAAAAAAQEIPAAAAAAB8Qg8AAAAAAAEAAAAAAQD+",
+      "label": "claim_pending",
+      "lamports": 2000885800,
+      "now": 1000060
+    },
+    {
+      "data": "oef7dwIMogLAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JVMaIQ0EjWdbkzjos2N1b5K4BQkebC0lhEs7oz6mjaTUXs/VUYNXWHnW8CUbKt00us347cr8T9bXIbtGv3NTQo7OdnyDRMyrxj4s2GKo80SN/vZEWpXi+TiiX7vvRm/DTPAAAAAAAAAA8AAAAAAAAALQAAAAAAAAAfEIPAAAAAAC4Qg8AAAAAAAMAAAABAAH+",
+      "label": "claim_ready",
+      "lamports": 1500885800,
+      "now": 1000180
+    }
+  ],
+  "transactions": [
+    {
+      "instruction": "create_plan",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: CreatePlan",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program data: 1wuHedB3lZXAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ4B1S/2iCId3H2ASjLlhgPKJxWaHr5+A3qm//yymX4TeY28zx9yyxrp9bz3ywICKxMBgqLusAQdx1SAMX28zr4lUxohDQSNZ1uTOOizY3VvkrgFCR5sLSWESzujPqaNpNRez9VRg1dYedbwJRsq3TS6zfjtyvxP1tchu0a/c1NCjs52fINEzKvGPizYYqjzRI3+9kRaleL5OKJfu+9Gb8NM8AAAAAAAAADwAAAAAAAAAtAAAAAAAAABAQg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 9988 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "deposit",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: Deposit",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program data: b40aLaEjZDnAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJwCUNXcAAAAAAJQ1dwAAAAAAQEIPAAAAAAA=",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 7522 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "request_claim",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: RequestClaim",
+        "Program data: zI0vJzNBqSDAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JAQAAALhCDwAAAAAAMEMPAAAAAAB8Qg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5728 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "confirm",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: Confirm",
+        "Program data: tXb4H0cY1KjAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJxez9VRg1dYedbwJRsq3TS6zfjtyvxP1tchu0a/c1NCjAQAAAAF8Qg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5050 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "check_in",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: CheckIn",
+        "Program data: 2ydD0FkwpKfAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJwEAAAB8Qg8AAAAAAA==",
+        "Program data: 01DG9MRU1JbAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJwG4Qg8AAAAAAHxCDwAAAAAA",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5313 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "withdraw",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: Withdraw",
+        "Program data: FFnfxsJ82w3AGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJwBlzR0AAAAAAC9oWQAAAAAAfEIPAAAAAAA=",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 6521 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "update_people",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: UpdatePeople",
+        "Program data: 3FgFJzpv5rrAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JVMaIQ0EjWdbkzjos2N1b5K4BQkebC0lhEs7oz6mjaTUXs/VUYNXWHnW8CUbKt00us347cr8T9bXIbtGv3NTQo7OdnyDRMyrxj4s2GKo80SN/vZEWpXi+TiiX7vvRm/DTAHxCDwAAAAAA",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5389 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "request_claim",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: RequestClaim",
+        "Program data: zI0vJzNBqSDAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JAwAAAPRCDwAAAAAAbEMPAAAAAAC4Qg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5728 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "confirm",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: Confirm",
+        "Program data: tXb4H0cY1KjAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ1TGiENBI1nW5M46LNjdW+SuAUJHmwtJYRLO6M+po2k1AwAAAAG4Qg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5048 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "confirm",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: Confirm",
+        "Program data: tXb4H0cY1KjAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ7OdnyDRMyrxj4s2GKo80SN/vZEWpXi+TiiX7vvRm/DTAwAAAAK4Qg8AAAAAAA==",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 5052 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    },
+    {
+      "instruction": "finalize_claim",
+      "logs": [
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D invoke [1]",
+        "Program log: Instruction: FinalizeClaim",
+        "Program data: 2cB7SGyW+CHAGLoPtJ51g8WTaDrgA6tpmb43tx/mFN4VSKL3jkBSJ2NvM8fcssa6fW898sCAisTAYKi7rAEHcdUgDF9vM6+JAwAAACizdVkAAAAA9EIPAAAAAAA=",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D consumed 4564 of 200000 compute units",
+        "Program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D success"
+      ]
+    }
+  ],
+  "verifiers": [
+    "6hvq7enhQNnpuK91UruRaPc9VM4ea6s4Jp7Xn2NmpBXA",
+    "2bXXvLoDrg8W5oZSeH9UcwreNytjfsREhtdtbqWNQbpn",
+    "D69Nzkb9akZKrZSfVdVSJgG4f9s2Hu6PqSXphQTyWnoC"
+  ]
+}
