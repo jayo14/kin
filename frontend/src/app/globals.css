@@ -117,6 +117,20 @@ body {
     transition: transform 400ms ease-out;
   }
 
+  /* Marquee: slide one full row left, then loop. Pauses on hover/button. */
+  .marquee-track {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Floating cards bob 6px over 6s. */
+  .float-card {
+    animation: bob 6s ease-in-out infinite;
+  }
+
   /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
   .reveal {
     opacity: 0;
@@ -128,5 +142,28 @@ body {
   .reveal.is-visible {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* With reduced motion the strip doesn't move, so its pause button is pointless. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pause-wrap {
+    display: none;
   }
 }
