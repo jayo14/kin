@@ -7,10 +7,12 @@ import Button from "@/components/ui/Button";
 import DrawnCheck from "@/components/ui/DrawnCheck";
 import ConnectWallet from "@/components/ui/ConnectWallet";
 import {
+  demoApprove,
   explorerUrl,
   getActivity,
   getVault,
   getWalletBalance,
+  hasDemoApprovers,
   lamportsToSol,
   releaseFunds,
   requestRelease,
@@ -87,6 +89,19 @@ export default function ReleaseSequence() {
         return;
       }
       await requestRelease(owner);
+      await refresh();
+    } catch (problem) {
+      setError(problem);
+    }
+    setBusy(false);
+  }
+
+  // Demo only: confirms for 2 random trusted people, using the demo wallet keys.
+  async function handleDemoApprove() {
+    setBusy(true);
+    setError(null);
+    try {
+      await demoApprove(owner);
       await refresh();
     } catch (problem) {
       setError(problem);
@@ -242,6 +257,11 @@ export default function ReleaseSequence() {
           {!claiming && (
             <Button size="lg" disabled={busy || !vault.canRequest} onClick={handleAsk}>
               {busy ? "Waiting for Phantom…" : "Ask for the money"}
+            </Button>
+          )}
+          {claiming && !enough && hasDemoApprovers() && (
+            <Button variant="outline" disabled={busy} onClick={handleDemoApprove}>
+              {busy ? "Approving…" : "Demo only: approve with 2 random trusted people"}
             </Button>
           )}
           {vault.phase === "claim_ready" && (

@@ -256,6 +256,53 @@ export async function confirmRelease(ownerAddress, claimId) {
   return send(verifier, await kin.confirm(new web3.PublicKey(verifier), new web3.PublicKey(ownerAddress), claimId));
 }
 
+// ---------- demo only ----------
+
+// Demo only. The private keys of the 3 demo trusted wallets come from the
+// environment (NEXT_PUBLIC_DEMO_VERIFIER_KEYS, a JSON list of 64-number arrays).
+// They end up in the website, so use them for throwaway devnet wallets only.
+// Never put a real wallet's key here.
+export function hasDemoApprovers() {
+  return Boolean(process.env.NEXT_PUBLIC_DEMO_VERIFIER_KEYS);
+}
+
+// Picks 2 of the vault's trusted people at random and confirms for them, each
+// signed by that person's own key. These are real transactions on devnet.
+export async function demoApprove(ownerAddress) {
+  const { sdk, web3, kin, connection } = await load();
+  try {
+    const keys = JSON.parse(process.env.NEXT_PUBLIC_DEMO_VERIFIER_KEYS || "[]").map((bytes) =>
+      web3.Keypair.fromSecretKey(Uint8Array.from(bytes)),
+    );
+    const vault = await getVault(ownerAddress);
+    if (!vault || (vault.phase !== "claim_pending" && vault.phase !== "claim_ready")) {
+      throw new Error("There is no request in progress to approve.");
+    }
+    const open = keys.filter((key) => {
+      const slot = vault.verifiers.indexOf(key.publicKey.toBase58());
+      return slot !== -1 && !vault.confirmed[slot];
+    });
+    const needed = Math.max(0, 2 - vault.confirmations);
+    if (open.length < needed) throw new Error("The demo wallets are not the trusted people of this vault.");
+    const chosen = open.sort(() => Math.random() - 0.5).slice(0, needed);
+    for (const key of chosen) {
+      const transaction = await kin.transaction(
+        key.publicKey,
+        await kin.confirm(key.publicKey, new web3.PublicKey(ownerAddress), vault.claimId),
+      );
+      transaction.sign(key);
+      const signature = await connection.sendRawTransaction(transaction.serialize());
+      await connection.confirmTransaction(
+        { signature, blockhash: transaction.recentBlockhash, lastValidBlockHeight: transaction.lastValidBlockHeight },
+        "confirmed",
+      );
+    }
+    return chosen.map((key) => key.publicKey.toBase58());
+  } catch (error) {
+    throw friendly(sdk, error);
+  }
+}
+
 // ---------- balances and history ----------
 
 // A wallet's SOL balance, to warn when there is not enough for fees.
