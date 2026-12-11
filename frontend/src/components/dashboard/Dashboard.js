@@ -99,12 +99,19 @@ export default function Dashboard() {
   const kinName = familyName(labels[vault.kin] || {}, "Your next of kin");
   const target = status === "claim-started" ? vault.earliestFinalizeAt : vault.claimOpensAt;
 
+  // Right after a check-in the button rests: 10 seconds for the one-minute demo, 10 minutes otherwise.
+  // It never rests when the check-in is overdue or a request is pending: you can always cancel that.
+  const resting = status === "protected" || status === "due-soon";
+  const cooldown = vault.checkInPeriod <= 60 ? 10 : 600;
+  const waitSeconds = resting ? Math.max(0, vault.lastCheckIn + cooldown - now) : 0;
+
   return (
     <div className="space-y-6">
       <StatusCard
         status={status}
         kinName={kinName}
         secondsLeft={target - now}
+        waitSeconds={waitSeconds}
         announce={announce}
         checkedInAt={checkedInAt}
         busy={busy}

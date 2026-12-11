@@ -38,7 +38,7 @@ function wording(status, kinName) {
 }
 
 // The deep-green card at the top of the dashboard.
-export default function StatusCard({ status, kinName, secondsLeft, announce, checkedInAt, busy, error, onCheckIn }) {
+export default function StatusCard({ status, kinName, secondsLeft, waitSeconds, announce, checkedInAt, busy, error, onCheckIn }) {
   const dueSoon = status === "due-soon";
   const { title, line, label, dot } = wording(status, kinName);
 
@@ -74,7 +74,7 @@ export default function StatusCard({ status, kinName, secondsLeft, announce, che
       )}
 
       <div className="mt-6">
-        <AliveButton onPress={onCheckIn} busy={busy} />
+        <AliveButton onPress={onCheckIn} busy={busy} waitSeconds={waitSeconds} />
       </div>
 
       {error && (

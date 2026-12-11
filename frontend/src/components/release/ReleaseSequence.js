@@ -9,6 +9,7 @@ import ConnectWallet from "@/components/ui/ConnectWallet";
 import {
   explorerUrl,
   getActivity,
+  getVault,
   getWalletBalance,
   lamportsToSol,
   releaseFunds,
@@ -66,10 +67,25 @@ export default function ReleaseSequence() {
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
 
+  // Looks at the chain again right before acting. If the owner checked in a moment ago, stop.
+  async function stillAllowed(check) {
+    const fresh = await getVault(owner);
+    if (fresh && check(fresh)) return true;
+    await refresh();
+    const stopped = new Error("The owner just checked in, so nothing was sent.");
+    stopped.hint = "The money stays in the vault while they keep checking in.";
+    setError(stopped);
+    return false;
+  }
+
   async function handleAsk() {
     setBusy(true);
     setError(null);
     try {
+      if (!(await stillAllowed((v) => v.canRequest))) {
+        setBusy(false);
+        return;
+      }
       await requestRelease(owner);
       await refresh();
     } catch (problem) {
@@ -83,6 +99,10 @@ export default function ReleaseSequence() {
     setBusy(true);
     setError(null);
     try {
+      if (!(await stillAllowed((v) => v.canFinalize))) {
+        setBusy(false);
+        return;
+      }
       const kinBefore = await getWalletBalance(address);
       const receipt = await releaseFunds(owner);
       const kinAfter = await getWalletBalance(address);
