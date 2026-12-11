@@ -1,18 +1,22 @@
-// The full record of what happened, in order. Uses <details>, so it opens
-// without any JavaScript; the summary is styled as the blue pill button.
+// The full record of what happened, in order, from the vault's own history on
+// Solana. Uses <details>, so it opens without any JavaScript.
 
 const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-export default function FullRecord({ vault }) {
-  const { release } = vault;
-  const confirmed = vault.verifiers.filter((v) => v.confirmed);
-  const events = [
-    { label: "Vault locked", detail: dateTime.format(vault.createdAt) },
-    { label: "Last check-in", detail: dateTime.format(vault.lastCheckIn) },
-    { label: "No check-in was received", detail: "The time ran out" },
-    ...confirmed.map((v) => ({ label: `Confirmed by ${v.name}`, detail: v.relationship })),
-    { label: "Funds released", detail: dateTime.format(release.releasedAt) },
-  ];
+const LABELS = {
+  PlanCreated: "Vault locked",
+  Deposited: "Money added",
+  Withdrawn: "Money taken back",
+  CheckedIn: "Check-in received",
+  ClaimRequested: "Your next of kin asked for the money",
+  ClaimConfirmed: "A trusted person confirmed",
+  ClaimCancelled: "A request was cancelled",
+  Claimed: "Funds released",
+};
+
+export default function FullRecord({ events, signature }) {
+  // The API lists newest first. Show oldest first, like a story.
+  const ordered = [...events].reverse();
 
   return (
     <details className="full-record group">
@@ -21,18 +25,18 @@ export default function FullRecord({ vault }) {
         <span className="hidden group-open:inline">Hide the full record</span>
       </summary>
       <ol className="mt-6 space-y-0 rounded-3xl bg-white p-6 shadow-soft">
-        {events.map((event, i) => (
-          <li key={i} className="flex gap-4 border-t border-ink/10 py-3 first:border-t-0">
+        {ordered.map((event) => (
+          <li key={`${event.signature}-${event.event}`} className="flex gap-4 border-t border-ink/10 py-3 first:border-t-0">
             <span className="mt-1.5 size-3 shrink-0 rounded-full bg-mint" aria-hidden="true" />
             <span>
-              <span className="block font-semibold">{event.label}</span>
-              <span className="text-sm text-ink/75">{event.detail}</span>
+              <span className="block font-semibold">{LABELS[event.event] || event.event}</span>
+              <span className="text-sm text-ink/75">{dateTime.format(new Date(event.block_time * 1000))}</span>
             </span>
           </li>
         ))}
-        <li className="border-t border-ink/10 pt-3">
-          <span className="block font-semibold">Transaction</span>
-          <span className="font-mono text-sm break-all text-ink/75">{release.txHash}</span>
+        <li className="border-t border-ink/10 pt-3 first:border-t-0 first:pt-0">
+          <span className="block font-semibold">Release transaction</span>
+          <span className="font-mono text-sm break-all text-ink/75">{signature}</span>
         </li>
       </ol>
     </details>
