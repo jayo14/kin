@@ -2,13 +2,13 @@
 
 ## What we are building
 
-inheritKin is a hackathon project: a crypto inheritance vault. The user locks test USDC in a vault, names their next of kin, picks trusted people to confirm, and checks in with an "I'm Alive" button. If they stop checking in and 2 of 3 trusted people confirm, the money goes to their kin automatically.
+inheritKin is a hackathon project: a crypto inheritance vault. The user locks test SOL (Solana devnet) in a vault, names their next of kin, picks trusted people to confirm, and checks in with an "I'm Alive" button. If they stop checking in and 2 of 3 trusted people confirm, the money goes to their kin automatically.
 
 - Tagline: plan it once · protect them always
 - Pitch line: Your money, for your people, no fight.
 - Positioning: "Sarcophagus does files. GoodTrust does documents. Trust & Will does paper. inheritKin does the money, automatically."
 
-Frontend only. A teammate builds the smart contract. Every blockchain call goes through `frontend/src/lib/vault.js` so the real contract can be connected later without touching the UI.
+Frontend only. The Solana program (`contracts/`), its TypeScript SDK (`contracts/sdk`) and the read-only API (`backend/`) are built by a teammate. Every blockchain call goes through `frontend/src/lib/vault.js`; the Phantom wallet is in `frontend/src/lib/wallet.js`.
 
 The topic is death, but the app must feel warm, calm, safe and human. Never a dark crypto page, a bank statement or a funeral home.
 
@@ -86,15 +86,21 @@ Never in visible UI text: dead, death, die, grave, coffin, skull, "dead man's sw
 ## Pages (build order)
 
 1. `/` landing (Clay style)
-2. `/create` 4 steps, one question per screen, then review, success, redirect to `/dashboard`. Never pre-fill percentage shares: the user types each share (presets only when tapped).
-3. `/dashboard` status card, I'm Alive, countdown, 20-second demo, cards
-4. `/release` gentle release sequence, payouts, proof box, message reveal
+2. `/create` 4 steps, one question per screen, then review, success, redirect to `/dashboard`. One next of kin (the program has no percentage split).
+3. `/dashboard` status card, I'm Alive, countdown, cards. For a short demo pick "Demo: every minute" when creating the vault.
+4. `/release` gentle release sequence, payout, real before/after balances, proof box
 
 ## Data layer
 
-`src/lib/vault.js` is the only file that talks to "the chain". Mock with localStorage + timers, every function returns a Promise, 600ms fake delay, each marked `// TODO(contract): replace with contract call`. Functions: `createVault`, `getVault`, `checkIn`, `getStatus`, `startDemoTimer`, `confirmRelease`, `releaseFunds`. Fake "Connect wallet" pill marked `// TODO(wallet)`.
+`src/lib/vault.js` is the only file that talks to the chain. It uses `@kin/sdk` against the `kin` program on Solana devnet, signed by the user's Phantom wallet (`src/lib/wallet.js`). Money is test SOL: the program holds native SOL, so USDC is not supported. The Solana code is loaded with `import()` so pages that never touch the chain stay light.
 
-Demo seed: Adaeze Okafor (Mother, 0x7f3a…9c21, 70%), a brother (30%), 500 test USDC, 3 trusted people, tx 0x9be2…44af, message "Mum, this is for the shop rent. I love you." Label the app as a demo on test USDC.
+Functions: `createVault`, `getVault`, `checkIn`, `addFunds`, `withdrawFunds`, `requestRelease`, `confirmRelease`, `releaseFunds`, `getActivity`. Every error is turned into a plain sentence (with a hint) by the SDK's `friendlyError`.
+
+The program has one next of kin, three trusted people, no message and no percentage split. Names and relationships are kept only on the device (localStorage), because the chain stores wallet addresses only.
+
+Config (all optional, see `frontend/.env.example`): `NEXT_PUBLIC_SOLANA_RPC_URL`, `NEXT_PUBLIC_KIN_PROGRAM_ID` (use a copy you deployed yourself), `NEXT_PUBLIC_KIN_API_URL` (activity and calendar reminder).
+
+Pages: `/release?owner=<address>` is for the next of kin (ask for and collect the money) and `/verify?owner=<address>` is for a trusted person (confirm). The owner copies both links from the dashboard.
 
 ## Accessibility
 
