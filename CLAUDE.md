@@ -1,4 +1,4 @@
-# inheritKin frontend: working notes for Claude
+# inheritKin frontend: project notes
 
 ## What we are building
 
@@ -101,6 +101,10 @@ Demo seed: Adaeze Okafor (Mother, 0x7f3a…9c21, 70%), a brother (30%), 500 test
 Tap targets ≥ 44×44px. Focus ring: 2px blue outline, offset 2px. Countdown/status `aria-live="polite"`. Every field has a real `<label>`. Decorative SVGs `aria-hidden="true"`; the logo has `role="img"` and a `<title>`.
 
 Mobile first: design at 375px, then scale up.
+
+## Authorship (strict)
+
+Never add AI attribution anywhere in this project: no `Co-Authored-By` or session trailers in commit messages, no "Generated with…" lines in pull requests or GitHub comments, and no mention of an AI assistant in code comments. Commits are authored by the user, never by an assistant identity.
 
 ## How to work with the user
 
