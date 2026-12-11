@@ -75,7 +75,10 @@ fn export_fixtures() {
     });
 
     if std::env::var("KIN_WRITE_FIXTURES").is_ok() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../backend/tests/fixtures/program.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../backend/tests/fixtures/program.json"
+        );
         std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
         std::fs::write(path, serde_json::to_string_pretty(&fixture).unwrap()).unwrap();
     }

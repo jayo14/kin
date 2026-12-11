@@ -2,6 +2,7 @@
 //!
 //! It loads the compiled `target/deploy/kin.so`, so run `cargo build-sbf`
 //! (or `anchor build`) before `cargo test`.
+#![allow(clippy::result_large_err)]
 
 use borsh::{BorshDeserialize, BorshSerialize};
 use litesvm::{types::TransactionResult, LiteSVM};
@@ -106,8 +107,9 @@ impl World {
     pub fn new() -> Self {
         let mut svm = LiteSVM::new();
         let so = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/deploy/kin.so");
-        svm.add_program_from_file(PROGRAM_ID, so)
-            .expect("build the program first: cargo build-sbf --manifest-path programs/kin/Cargo.toml");
+        svm.add_program_from_file(PROGRAM_ID, so).expect(
+            "build the program first: cargo build-sbf --manifest-path programs/kin/Cargo.toml",
+        );
         let world = Self {
             svm,
             owner: Keypair::new(),
@@ -241,7 +243,11 @@ impl World {
         }
     }
 
-    pub fn update_people_ix(owner: &Address, heir: Address, verifiers: [Address; 3]) -> Instruction {
+    pub fn update_people_ix(
+        owner: &Address,
+        heir: Address,
+        verifiers: [Address; 3],
+    ) -> Instruction {
         let v: [[u8; 32]; 3] = verifiers.map(|a| a.to_bytes());
         Instruction {
             program_id: PROGRAM_ID,
@@ -289,10 +295,7 @@ impl World {
     pub fn finalize_claim_ix(heir: &Address, plan: Address) -> Instruction {
         Instruction {
             program_id: PROGRAM_ID,
-            accounts: vec![
-                AccountMeta::new(*heir, true),
-                AccountMeta::new(plan, false),
-            ],
+            accounts: vec![AccountMeta::new(*heir, true), AccountMeta::new(plan, false)],
             data: ix_data("finalize_claim", ()),
         }
     }
@@ -305,7 +308,12 @@ impl World {
         } else {
             no_verifiers()
         };
-        let ix = self.create_plan_ix(&self.owner.pubkey(), self.heir.pubkey(), verifiers, (60, 60, 180));
+        let ix = self.create_plan_ix(
+            &self.owner.pubkey(),
+            self.heir.pubkey(),
+            verifiers,
+            (60, 60, 180),
+        );
         let owner = self.owner.insecure_clone();
         self.send(ix, &owner)
     }
@@ -334,7 +342,10 @@ impl World {
     pub fn confirm(&mut self, index: usize, claim_id: u32) -> TransactionResult {
         let verifier = self.verifiers[index].insecure_clone();
         let plan = self.plan_key();
-        self.send(Self::confirm_ix(&verifier.pubkey(), plan, claim_id), &verifier)
+        self.send(
+            Self::confirm_ix(&verifier.pubkey(), plan, claim_id),
+            &verifier,
+        )
     }
 
     pub fn finalize(&mut self) -> TransactionResult {
@@ -370,6 +381,10 @@ pub fn assert_kin_err(result: TransactionResult, expected: KinError) {
 #[track_caller]
 pub fn assert_ok(result: TransactionResult) {
     if let Err(e) = result {
-        panic!("transaction failed: {:?}\n{}", e.err, e.meta.logs.join("\n"));
+        panic!(
+            "transaction failed: {:?}\n{}",
+            e.err,
+            e.meta.logs.join("\n")
+        );
     }
 }

@@ -85,7 +85,10 @@ impl Plan {
     /// The heir may request a claim: owner silent, money saved, none pending.
     pub fn check_can_request(&self, now: i64, saved_lamports: u64) -> Result<()> {
         require!(!self.claim_pending(), KinError::ClaimAlreadyPending);
-        require!(now >= self.claim_opens_at()?, KinError::CheckInPeriodNotOver);
+        require!(
+            now >= self.claim_opens_at()?,
+            KinError::CheckInPeriodNotOver
+        );
         require!(saved_lamports > 0, KinError::NothingSaved);
         Ok(())
     }
@@ -118,17 +121,17 @@ pub fn validate_people(owner: &Pubkey, heir: &Pubkey, verifiers: &[Pubkey; 3]) -
         *heir != Pubkey::default() && heir != owner,
         KinError::InvalidHeir
     );
-    let empty = verifiers.iter().filter(|v| **v == Pubkey::default()).count();
+    let empty = verifiers
+        .iter()
+        .filter(|v| **v == Pubkey::default())
+        .count();
     if empty == 3 {
         return Ok(());
     }
     require!(empty == 0, KinError::InvalidVerifiers);
     for (i, v) in verifiers.iter().enumerate() {
         require!(v != owner && v != heir, KinError::InvalidVerifiers);
-        require!(
-            !verifiers[i + 1..].contains(v),
-            KinError::InvalidVerifiers
-        );
+        require!(!verifiers[i + 1..].contains(v), KinError::InvalidVerifiers);
     }
     Ok(())
 }
@@ -186,8 +189,14 @@ mod tests {
         let (o, h) = (key(1), key(2));
         assert!(validate_people(&o, &h, &none()).is_ok());
         assert!(validate_people(&o, &h, &[key(3), key(4), key(5)]).is_ok());
-        assert!(is(validate_people(&o, &Pubkey::default(), &none()).unwrap_err(), KinError::InvalidHeir));
-        assert!(is(validate_people(&o, &o, &none()).unwrap_err(), KinError::InvalidHeir));
+        assert!(is(
+            validate_people(&o, &Pubkey::default(), &none()).unwrap_err(),
+            KinError::InvalidHeir
+        ));
+        assert!(is(
+            validate_people(&o, &o, &none()).unwrap_err(),
+            KinError::InvalidHeir
+        ));
         for bad in [
             [key(3), key(4), Pubkey::default()],
             [key(3), key(3), key(5)],
@@ -195,7 +204,10 @@ mod tests {
             [o, key(4), key(5)],
             [key(3), h, key(5)],
         ] {
-            assert!(is(validate_people(&o, &h, &bad).unwrap_err(), KinError::InvalidVerifiers));
+            assert!(is(
+                validate_people(&o, &h, &bad).unwrap_err(),
+                KinError::InvalidVerifiers
+            ));
         }
     }
 
@@ -203,25 +215,46 @@ mod tests {
     fn timer_validation() {
         assert!(validate_timers(60, 60, 180).is_ok());
         assert!(validate_timers(30, 30, 31).is_ok());
-        assert!(is(validate_timers(29, 60, 180).unwrap_err(), KinError::PeriodTooShort));
-        assert!(is(validate_timers(60, 29, 180).unwrap_err(), KinError::PeriodTooShort));
-        assert!(is(validate_timers(60, 60, 60).unwrap_err(), KinError::FallbackTooShort));
-        assert!(is(validate_timers(60, 60, 59).unwrap_err(), KinError::FallbackTooShort));
+        assert!(is(
+            validate_timers(29, 60, 180).unwrap_err(),
+            KinError::PeriodTooShort
+        ));
+        assert!(is(
+            validate_timers(60, 29, 180).unwrap_err(),
+            KinError::PeriodTooShort
+        ));
+        assert!(is(
+            validate_timers(60, 60, 60).unwrap_err(),
+            KinError::FallbackTooShort
+        ));
+        assert!(is(
+            validate_timers(60, 60, 59).unwrap_err(),
+            KinError::FallbackTooShort
+        ));
     }
 
     #[test]
     fn early_request_is_rejected() {
         let p = with_verifiers();
-        assert!(is(p.check_can_request(1_059, 1).unwrap_err(), KinError::CheckInPeriodNotOver));
+        assert!(is(
+            p.check_can_request(1_059, 1).unwrap_err(),
+            KinError::CheckInPeriodNotOver
+        ));
         assert!(p.check_can_request(1_060, 1).is_ok());
-        assert!(is(p.check_can_request(1_060, 0).unwrap_err(), KinError::NothingSaved));
+        assert!(is(
+            p.check_can_request(1_060, 0).unwrap_err(),
+            KinError::NothingSaved
+        ));
     }
 
     #[test]
     fn request_while_pending_is_rejected() {
         let mut p = with_verifiers();
         p.claim_requested_at = 1_100;
-        assert!(is(p.check_can_request(2_000, 1).unwrap_err(), KinError::ClaimAlreadyPending));
+        assert!(is(
+            p.check_can_request(2_000, 1).unwrap_err(),
+            KinError::ClaimAlreadyPending
+        ));
     }
 
     #[test]
@@ -242,16 +275,28 @@ mod tests {
     #[test]
     fn release_rule_with_verifiers() {
         let mut p = with_verifiers();
-        assert!(is(p.check_can_release(5_000).unwrap_err(), KinError::NoClaimPending));
+        assert!(is(
+            p.check_can_release(5_000).unwrap_err(),
+            KinError::NoClaimPending
+        ));
         p.claim_requested_at = 2_000;
         // Two confirmations still wait for the waiting period.
         p.confirmed = [true, true, false];
-        assert!(is(p.check_can_release(2_059).unwrap_err(), KinError::WaitingPeriodNotOver));
+        assert!(is(
+            p.check_can_release(2_059).unwrap_err(),
+            KinError::WaitingPeriodNotOver
+        ));
         assert!(p.check_can_release(2_060).is_ok());
         // One confirmation is not enough before the fallback wait.
         p.confirmed = [true, false, false];
-        assert!(is(p.check_can_release(2_060).unwrap_err(), KinError::NotEnoughConfirmations));
-        assert!(is(p.check_can_release(2_179).unwrap_err(), KinError::NotEnoughConfirmations));
+        assert!(is(
+            p.check_can_release(2_060).unwrap_err(),
+            KinError::NotEnoughConfirmations
+        ));
+        assert!(is(
+            p.check_can_release(2_179).unwrap_err(),
+            KinError::NotEnoughConfirmations
+        ));
         // Fallback releases with no confirmations.
         p.confirmed = [false; 3];
         assert!(p.check_can_release(2_180).is_ok());
@@ -261,7 +306,10 @@ mod tests {
     fn release_rule_without_verifiers() {
         let mut p = plan(none());
         p.claim_requested_at = 2_000;
-        assert!(is(p.check_can_release(2_059).unwrap_err(), KinError::WaitingPeriodNotOver));
+        assert!(is(
+            p.check_can_release(2_059).unwrap_err(),
+            KinError::WaitingPeriodNotOver
+        ));
         assert!(p.check_can_release(2_060).is_ok());
     }
 
