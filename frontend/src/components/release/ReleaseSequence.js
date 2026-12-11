@@ -93,13 +93,20 @@ export default function ReleaseSequence() {
 
   // ----- loading, no vault, still active -----
   if (phase === "loading" && vault === undefined) {
-    return <div aria-busy="true" className="h-72 animate-pulse rounded-3xl bg-deep/90" />;
+    // Real words (not an empty box) so the page shows its heading in the very
+    // first HTML, before any JavaScript has run.
+    return (
+      <div aria-busy="true" className="rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8">
+        <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">Opening the vault, one moment…</h1>
+        <p className="mt-2 text-white/85">Looking for the latest check-in and your trusted people.</p>
+      </div>
+    );
   }
 
   if (vault === null) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
-        <h1 className="headline text-3xl">There&apos;s no vault here yet</h1>
+        <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">There&apos;s no vault here yet</h1>
         <div className="mt-6 flex justify-center">
           <Button href="/create" size="lg">
             Create your vault
@@ -112,7 +119,7 @@ export default function ReleaseSequence() {
   if (phase === "active") {
     return (
       <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
-        <h1 className="headline text-3xl">Your vault is still protected</h1>
+        <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">Your vault is still protected</h1>
         <p className="mt-3 text-lg">You&apos;re checking in, so nothing has been released.</p>
         <div className="mt-6 flex justify-center">
           <Button href="/dashboard" size="lg">

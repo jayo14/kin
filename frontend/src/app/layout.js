@@ -16,6 +16,7 @@ const fraunces = Fraunces({
   weight: "400",
   style: "italic",
   display: "swap",
+  preload: false, // only a few words use it, so it shouldn't slow the first paint
   variable: "--font-fraunces",
 });
 
@@ -24,6 +25,7 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false, // only used deep in the app, never in the first view
   variable: "--font-jetbrains",
 });
 
