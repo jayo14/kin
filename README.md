@@ -31,7 +31,7 @@ Built for the Lagos Hackathon, 11 December 2026, on **Solana devnet**.
 ## The problem
 
 Families can get locked out of a loved one's money for years. inheritKin does not recover bank
-or pension money. It covers what a person chooses to save in Kin, and it makes the
+or pension money. It covers what a person chooses to save in inheritKin, and it makes the
 hand-over automatic, but never instant: there is always a warning, and the owner can
 cancel at any moment.
 
