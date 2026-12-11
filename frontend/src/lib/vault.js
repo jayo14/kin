@@ -164,6 +164,20 @@ export async function releaseFunds() {
   return vault.release;
 }
 
+// Demo only: makes the check-in look missed, as if the time ran out.
+// TODO(contract): not needed with the real contract (time passes on its own).
+export async function simulateMissedCheckIn() {
+  await wait();
+  const vault = requireVault();
+  vault.lastCheckIn = Date.now() - vault.intervalSeconds * 1000 - 1000;
+  return saveVault(vault);
+}
+
+// Demo only: creates the sample vault (Adaeze, 500 test USDC...) in one tap.
+export async function createDemoVault() {
+  return createVault(DEMO_VAULT_INPUT);
+}
+
 // Clears the vault so the demo can start again. Demo only.
 export async function resetVault() {
   window.localStorage.removeItem(VAULT_KEY);

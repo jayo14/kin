@@ -69,7 +69,7 @@ export function intervalLabel(seconds) {
 // Time left, for the countdown: "27 days", "5 hours", or "01:45" when under an hour.
 export function formatTimeLeft(totalSeconds) {
   const s = Math.max(0, Math.ceil(totalSeconds));
-  if (s >= 2 * DAY) return `${Math.floor(s / DAY)} days`;
+  if (s >= 2 * DAY) return `${Math.ceil(s / DAY)} days`;
   if (s >= 2 * 3600) return `${Math.floor(s / 3600)} hours`;
   if (s >= 3600) return `${Math.floor(s / 60)} minutes`;
   const mm = String(Math.floor(s / 60)).padStart(2, "0");

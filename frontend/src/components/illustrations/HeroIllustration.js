@@ -1,58 +1,59 @@
-// Original black-and-white illustration: a father with his arm around his son.
-// Only ink and white, drawn with simple shapes. Decorative, so it's hidden
-// from screen readers; the headline says it all.
+// Original flat illustration: a father with his hand on his son's shoulder,
+// the son holding a heart. Same family as the other illustrations: light grey
+// shapes, ink hair and shoes, brand blue and mint as accents.
+// Decorative, so it's hidden from screen readers; the headline says it all.
 
+const GREY = "#e6e6e6";
+const SKIN = "#7a4a2e";
+const SKIN_SON = "#8d5a3b";
 const INK = "var(--ink)";
 
 export default function HeroIllustration({ className = "" }) {
   return (
     <svg viewBox="0 0 400 430" width="400" height="430" aria-hidden="true" focusable="false" className={className}>
-      <circle cx="210" cy="250" r="170" fill={INK} fillOpacity="0.05" />
+      {/* Ground, plant and sparkles */}
+      <path d="M16 410h368" stroke={GREY} strokeWidth="4" strokeLinecap="round" />
+      <path d="M50 352c-7-34 5-60 26-72-2 26-10 50-26 72ZM58 354c12-28 34-40 56-37-12 21-30 33-56 37Z" fill="var(--mint)" />
+      <path d="M36 352h50l-7 58H43Z" fill={GREY} />
+      <path d="M330 70c1 8 5 12 13 13-8 1-12 5-13 13-1-8-5-12-13-13 8-1 12-5 13-13ZM96 120c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z" fill="var(--mint)" />
 
-      <g stroke={INK} strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-        {/* Father: body, neck, head */}
-        <path d="M92 430V318c0-68 33-113 78-113s78 45 78 113v112Z" fill="#fff" />
-        <path d="M150 207l20 28 20-28" fill="none" />
-        <rect x="156" y="150" width="28" height="56" rx="6" fill="#fff" />
-        <circle cx="170" cy="120" r="46" fill="#fff" />
-        <path d="M124 118c0-38 21-48 46-48 28 0 46 14 46 42-11-12-26-16-46-14-20 2-36 8-46 20Z" fill={INK} />
-        <path d="M128 132c2 33 22 40 42 40s40-7 42-40c-7 18-20 24-42 24s-35-6-42-24Z" fill={INK} />
+      {/* Father: legs and shoes */}
+      <rect x="146" y="300" width="22" height="104" fill={INK} />
+      <rect x="180" y="300" width="22" height="104" fill={INK} />
+      <path d="M132 410a16 11 0 0 1 36-11v11ZM180 410v-11a16 11 0 0 1 36 11Z" fill={INK} />
 
-        {/* Son: body */}
-        <path d="M228 430v-80c0-45 24-68 57-68s57 23 57 68v80Z" fill="#fff" />
+      {/* Father: arm by his side (sleeve, then hand) */}
+      <path d="M136 200c-6 26-8 52-6 80" fill="none" stroke={GREY} strokeWidth="24" strokeLinecap="round" />
+      <circle cx="130" cy="292" r="11" fill={SKIN} />
 
-        {/* Father's arm resting on his son's shoulders (an outlined tube) */}
-        <path d="M226 296c34-10 74-6 100 24" fill="none" strokeWidth="30" />
-        <path d="M226 296c34-10 74-6 100 24" fill="none" stroke="#fff" strokeWidth="20" />
-        <circle cx="328" cy="322" r="13" fill="#fff" />
+      {/* Father: shirt */}
+      <path d="M128 312 132 198c2-30 20-44 42-44s40 14 42 44l4 114Z" fill={GREY} />
+      <path d="M160 156l14 18 14-18Z" fill="#fff" />
 
-        {/* Son: neck and head, drawn last so the arm sits behind them */}
-        <rect x="273" y="240" width="24" height="44" rx="6" fill="#fff" />
-        <circle cx="285" cy="228" r="36" fill="#fff" />
-        <path d="M249 226c0-30 17-36 36-36 21 0 36 10 36 32-9-10-21-14-36-12-17 2-29 8-36 16Z" fill={INK} />
-        <path d="M275 247q10 8 20 0" fill="none" strokeWidth="3.5" />
+      {/* Father: head, hair, beard */}
+      <rect x="164" y="128" width="20" height="32" rx="6" fill={SKIN} />
+      <circle cx="174" cy="104" r="32" fill={SKIN} />
+      <path d="M142 100c0-26 14-38 34-38 18 0 32 10 32 32-10-8-24-12-40-10-12 2-20 8-26 16Z" fill={INK} />
+      <path d="M146 108c2 22 14 32 28 32s26-10 28-32c-6 10-16 14-28 14s-22-4-28-14Z" fill={INK} />
 
-        {/* A small heart between them */}
-        <path d="M244 160s-14-8-14-18a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 10-14 18-14 18Z" fill="#fff" strokeWidth="3.5" />
-      </g>
+      {/* Son: legs and shoes */}
+      <rect x="272" y="330" width="17" height="74" fill={INK} />
+      <rect x="296" y="330" width="17" height="74" fill={INK} />
+      <path d="M260 410a13 9 0 0 1 29-9v9ZM296 410v-9a13 9 0 0 1 29 9Z" fill={INK} />
 
-      {/* Faces */}
-      <g fill={INK}>
-        <circle cx="155" cy="117" r="4" />
-        <circle cx="185" cy="117" r="4" />
-        <circle cx="273" cy="232" r="3.5" />
-        <circle cx="297" cy="232" r="3.5" />
-      </g>
-      <path d="M160 160q10 6 20 0" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      {/* Son: top, head and hair */}
+      <path d="M256 338 260 268c2-22 14-32 32-32s30 10 32 32l4 70Z" fill="var(--mint)" />
+      <rect x="284" y="214" width="16" height="26" rx="5" fill={SKIN_SON} />
+      <circle cx="292" cy="200" r="25" fill={SKIN_SON} />
+      <path d="M267 198c0-22 12-30 26-30 15 0 25 8 25 26-8-7-18-9-30-8-9 1-16 5-21 12Z" fill={INK} />
 
-      {/* Sparkles */}
-      <path
-        d="M70 190c1 8 5 12 13 13-8 1-12 5-13 13-1-8-5-12-13-13 8-1 12-5 13-13ZM330 110c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"
-        fill="#fff"
-        stroke={INK}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
+      {/* Son: arm holding a blue heart */}
+      <path d="M318 262c8 14 10 24 4 36" fill="none" stroke={SKIN_SON} strokeWidth="14" strokeLinecap="round" />
+      <path d="M330 300s-22-12-22-28a11 11 0 0 1 22-5 11 11 0 0 1 22 5c0 16-22 28-22 28Z" fill="var(--blue)" />
+
+      {/* Father's arm reaching to his son's shoulder, drawn last so it sits on top */}
+      <path d="M212 200c18 18 34 32 48 44" fill="none" stroke={GREY} strokeWidth="24" strokeLinecap="round" />
+      <circle cx="266" cy="250" r="11" fill={SKIN} />
     </svg>
   );
 }

@@ -107,10 +107,40 @@ body {
   background-position: right 1rem center;
 }
 
-/* Share sliders: blue, with room for a thumb */
-.range {
-  accent-color: var(--blue);
-  min-height: 2.75rem;
+/* Dashboard info cards: hide the default <details> triangle (we draw a chevron). */
+.info-card summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Status card: when it's time to check in, a soft mint glow fades in
+   (the glow lives on a pseudo-element so only its opacity changes). */
+.status-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 3px var(--mint),
+    0 0 40px 6px rgba(110, 211, 203, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.status-card.is-due::after {
+  opacity: 1;
+}
+
+/* The ripple inside I'm Alive */
+.alive-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Card hover: the deeper shadow lives on a pseudo-element and only its
@@ -151,15 +181,6 @@ body {
     transition: transform 400ms ease-out;
   }
 
-  /* Marquee: slide one full row left, then loop. Pauses on hover/button. */
-  .marquee-track {
-    animation: marquee 32s linear infinite;
-  }
-  .marquee:hover .marquee-track,
-  .marquee[data-paused] .marquee-track {
-    animation-play-state: paused;
-  }
-
   /* Floating cards bob 6px over 6s. */
   .float-card {
     animation: bob 6s ease-in-out infinite;
@@ -184,6 +205,17 @@ body {
     animation: draw 500ms ease-out 300ms forwards;
   }
 
+  /* I'm Alive: a soft ripple spreads from the middle on each tap. */
+  .alive-ripple {
+    animation: ripple 700ms ease-out;
+  }
+  .status-card::after {
+    transition: opacity 600ms ease-out;
+  }
+  .status-card.is-due::after {
+    animation: glow 2.4s ease-in-out infinite;
+  }
+
   /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
   .reveal {
     opacity: 0;
@@ -198,12 +230,6 @@ body {
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes bob {
   0%,
   100% {
@@ -211,13 +237,6 @@ body {
   }
   50% {
     transform: translateY(-6px);
-  }
-}
-
-/* With reduced motion the strip doesn't move, so its pause button is pointless. */
-@media (prefers-reduced-motion: reduce) {
-  .marquee-pause-wrap {
-    display: none;
   }
 }
 
@@ -245,5 +264,26 @@ body {
 @keyframes draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 1;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
   }
 }
