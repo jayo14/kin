@@ -1,4 +1,4 @@
-import idl from "./idl/kin.json" with { type: "json" };
+import idl from "./idl/kin.json";
 
 export interface FriendlyError {
   /** Program error code (6000+), Anchor code (<6000) or null for wallet/network errors. */

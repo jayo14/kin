@@ -15,7 +15,7 @@ import {
   sendAndConfirmTransaction,
   type TransactionInstruction,
 } from "@solana/web3.js";
-import { KinClient, friendlyError, type Timers } from "../src/index.ts";
+import { KinClient, friendlyError, type Timers } from "../src/index";
 
 const RPC = process.env.KIN_RPC_URL ?? "http://127.0.0.1:8899";
 const API = process.env.KIN_API_URL;

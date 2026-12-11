@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { REQUIRED_CONFIRMATIONS } from "./constants.ts";
+import { REQUIRED_CONFIRMATIONS } from "./constants";
 
 /** The onchain Plan account, with numbers as plain JS numbers. */
 export interface Plan {

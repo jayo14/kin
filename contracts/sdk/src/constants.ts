@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import idl from "./idl/kin.json" with { type: "json" };
+import idl from "./idl/kin.json";
 
 /** The kin program ID the IDL was built for. */
 export const PROGRAM_ID = new PublicKey(idl.address);

@@ -8,11 +8,11 @@ import {
   Transaction,
   type TransactionInstruction,
 } from "@solana/web3.js";
-import idl from "./idl/kin.json" with { type: "json" };
-import type { Kin } from "./idl/kin.ts";
-import { EMPTY_KEY, PLAN_ACCOUNT_SIZE, type Timers } from "./constants.ts";
-import { planAddress } from "./pda.ts";
-import { planTimeline, type Plan, type PlanTimeline } from "./status.ts";
+import idl from "./idl/kin.json";
+import type { Kin } from "./idl/kin";
+import { EMPTY_KEY, PLAN_ACCOUNT_SIZE, type Timers } from "./constants";
+import { planAddress } from "./pda";
+import { planTimeline, type Plan, type PlanTimeline } from "./status";
 
 export type Verifiers = [PublicKey, PublicKey, PublicKey];
 

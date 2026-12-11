@@ -14,7 +14,7 @@ import {
   planAddress,
   planTimeline,
   type Plan,
-} from "../src/index.ts";
+} from "../src/index";
 
 const fixture = JSON.parse(
   readFileSync(new URL("../../../backend/tests/fixtures/program.json", import.meta.url), "utf8"),

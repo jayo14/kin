@@ -1,8 +1,8 @@
-export * from "./constants.ts";
-export * from "./pda.ts";
-export * from "./status.ts";
-export * from "./errors.ts";
-export * from "./familyCard.ts";
-export * from "./client.ts";
-export type { Kin } from "./idl/kin.ts";
-export { default as KIN_IDL } from "./idl/kin.json" with { type: "json" };
+export * from "./constants";
+export * from "./pda";
+export * from "./status";
+export * from "./errors";
+export * from "./familyCard";
+export * from "./client";
+export type { Kin } from "./idl/kin";
+export { default as KIN_IDL } from "./idl/kin.json";
