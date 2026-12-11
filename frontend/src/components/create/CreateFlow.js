@@ -18,6 +18,7 @@ import StepAmount from "./StepAmount";
 import StepVerifiers from "./StepVerifiers";
 import StepCheckIn, { INTERVALS } from "./StepCheckIn";
 import Review from "./Review";
+import { DEMO_KIN, DEMO_VERIFIERS } from "./demoPeople";
 import { FieldError } from "./Field";
 import Success from "./Success";
 
@@ -207,6 +208,13 @@ export default function CreateFlow() {
     clearError(`verifier-${index}-${field}`);
   }
 
+  // Fills in the throwaway devnet wallets, so the app can be tried without finding addresses.
+  function fillDemoPeople() {
+    setKin({ ...DEMO_KIN });
+    setVerifiers(DEMO_VERIFIERS.map((person) => ({ ...person })));
+    setErrors({});
+  }
+
   // ----- screens -----
   const screens = [
     <StepKin key="kin" headingRef={headingRef} kin={kin} errors={errors} onPersonChange={updateKin} />,
@@ -252,6 +260,15 @@ export default function CreateFlow() {
               label={step === REVIEW ? "Review" : undefined}
               className="flex-1"
             />
+            {step === 0 && (
+              <button
+                type="button"
+                onClick={fillDemoPeople}
+                className="-mb-1 inline-flex min-h-11 shrink-0 items-center rounded-full bg-sage px-4 text-sm font-semibold hover:bg-[#e3e6d4]"
+              >
+                Use demo people
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -84,7 +84,9 @@ export default function VerifyFlow() {
   return (
     <div className="space-y-5 pb-16">
       <section className="rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8" aria-live="polite">
-        <p className="text-sm font-semibold text-white/75">You are a trusted person</p>
+        <p className="text-sm font-semibold text-white/75">
+          You are a trusted person for the vault of <span className="font-mono">{shortAddress(owner)}</span>
+        </p>
         <h1 className="headline mt-1 text-[clamp(2rem,7vw,2.75rem)]">
           {formatSOL(vault.balance)} is in this vault
         </h1>

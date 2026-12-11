@@ -183,6 +183,9 @@ export default function ReleaseSequence() {
   return (
     <div className="space-y-8">
       <section aria-labelledby="missed-title" className="rise-in rounded-3xl bg-deep p-6 text-white shadow-soft sm:p-8">
+        <p className="mb-2 text-sm font-semibold text-white/75">
+          Vault of <span className="font-mono">{shortAddress(owner)}</span>
+        </p>
         <h1 id="missed-title" className="headline text-[clamp(1.75rem,7vw,2.5rem)]">
           {!claiming && opensIn > 0 ? "The owner is still checking in." : "No check-in was received."}
         </h1>

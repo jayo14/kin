@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
 import ConnectWallet from "@/components/ui/ConnectWallet";
 import { checkIn, statusOf } from "@/lib/vault";
-import { familyName } from "@/lib/format";
+import { familyName, shortAddress } from "@/lib/format";
 import { useChainNow, useVault, useWallet } from "@/lib/useVault";
 import StatusCard from "./StatusCard";
 import VaultCards from "./VaultCards";
@@ -115,6 +115,9 @@ export default function Dashboard() {
       <FundsCard vault={vault} onChange={refresh} />
       <ShareCard vault={vault} />
       <ActivityList owner={vault.owner} refreshKey={vault.lastCheckIn + vault.claimId + vault.totalLamports} />
+      <p className="text-center text-sm text-ink/75">
+        Signed in as <span className="font-mono">{shortAddress(address)}</span>. Only this wallet can check in for this vault.
+      </p>
       <p className="text-center">
         <Chip>Live on Solana devnet</Chip>
       </p>
