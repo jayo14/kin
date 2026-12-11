@@ -1,7 +1,7 @@
 import Card from "@/components/ui/Card";
-import LockIcon from "@/components/icons/LockIcon";
-import { familyName, formatUSDC, intervalLabel, shortAddress } from "@/lib/format";
+import { familyName, formatSOL, shortAddress } from "@/lib/format";
 import { StepHeading } from "./Field";
+import { INTERVALS } from "./StepCheckIn";
 
 // One summary card with an "Edit" button that jumps back to that step.
 function ReviewCard({ title, onEdit, children, tone = "white" }) {
@@ -22,7 +22,7 @@ function ReviewCard({ title, onEdit, children, tone = "white" }) {
   );
 }
 
-function PersonLine({ person, extra }) {
+function PersonLine({ person }) {
   return (
     <li className="flex items-start justify-between gap-3 border-t border-ink/10 py-3 first:border-t-0">
       <span>
@@ -31,34 +31,31 @@ function PersonLine({ person, extra }) {
         </span>
         <span className="font-mono text-sm text-ink/75">{shortAddress(person.address)}</span>
       </span>
-      {extra && <span className="shrink-0 font-semibold">{extra}</span>}
     </li>
   );
 }
 
 // The review screen: everything on cards before "Lock my vault".
 export default function Review({ headingRef, data, onEdit }) {
-  const { kin, splits, amount, verifiers, intervalSeconds, message } = data;
-  const split = kin.map((p, i) => `${familyName(p)} gets ${splits[i]}%`).join(", ");
+  const { kin, amount, verifiers, intervalId } = data;
+  const interval = INTERVALS.find((option) => option.id === intervalId);
 
   return (
     <div className="space-y-5">
       <div>
         <StepHeading ref={headingRef}>Here&apos;s your vault</StepHeading>
-        <p className="mt-3 text-lg">Take a moment to check everything before you lock it.</p>
+        <p className="mt-3 text-lg">Take a moment to check everything. Phantom will ask you to approve it.</p>
       </div>
 
       <ReviewCard title="Next of kin" onEdit={() => onEdit(0)}>
         <ul>
-          {kin.map((person, i) => (
-            <PersonLine key={i} person={person} extra={`${splits[i]}%`} />
-          ))}
+          <PersonLine person={kin} />
         </ul>
       </ReviewCard>
 
       <ReviewCard title="Locked in vault" onEdit={() => onEdit(1)}>
-        <p className="text-3xl font-extrabold tracking-tight">{formatUSDC(amount)}</p>
-        <p className="mt-1 text-ink/80">{split}</p>
+        <p className="text-3xl font-extrabold tracking-tight">{formatSOL(amount)}</p>
+        <p className="mt-1 text-ink/80">{familyName(kin)} gets all of it.</p>
       </ReviewCard>
 
       <ReviewCard title="Trusted people" onEdit={() => onEdit(2)}>
@@ -71,21 +68,13 @@ export default function Review({ headingRef, data, onEdit }) {
       </ReviewCard>
 
       <ReviewCard title="Check-in" onEdit={() => onEdit(3)}>
-        <p className="font-semibold first-letter:uppercase">{intervalLabel(intervalSeconds)}</p>
+        <p className="font-semibold">{interval.label}</p>
       </ReviewCard>
 
-      <ReviewCard title="Message for my kin" onEdit={() => onEdit(3)} tone="sage">
-        {message.trim() ? (
-          <>
-            <p className="text-lg">&ldquo;{message.trim()}&rdquo;</p>
-            <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink/75">
-              <LockIcon size={16} /> Unlocks only after release
-            </p>
-          </>
-        ) : (
-          <p className="text-ink/75">No message. You can add one later.</p>
-        )}
-      </ReviewCard>
+      <p className="rounded-3xl bg-sage px-5 py-4 text-sm text-ink/80">
+        This is a test on Solana devnet. It is not a legal will, relatives may dispute it, and addresses and balances
+        are public.
+      </p>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export default function PersonFields({ prefix, index, title, person, errors, onC
       <TextField
         id={id("address")}
         label="Wallet address"
-        placeholder="0x…"
+        placeholder="Solana wallet address"
         mono
         value={person.address}
         onChange={(v) => onChange("address", v)}

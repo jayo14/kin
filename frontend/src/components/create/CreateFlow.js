@@ -1,6 +1,6 @@
 // The create flow runs in the browser: it remembers what you type (useState),
-// checks each step as you go, slides between steps, and saves the vault
-// through vault.js (localStorage), which only exists in the browser.
+// checks each step as you go, slides between steps, and sends the vault to
+// Solana through your Phantom wallet, which only exists in the browser.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,13 +10,15 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import ArrowRightIcon from "@/components/icons/ArrowRightIcon";
 import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
 import VaultIcon from "@/components/icons/VaultIcon";
-import { createVault, DEMO_VAULT_INPUT } from "@/lib/vault";
-import { checkAddress, familyName, splitEqually } from "@/lib/format";
-import StepKin, { MAX_KIN } from "./StepKin";
+import { createVault, getVault, getWalletBalance } from "@/lib/vault";
+import { getWallet } from "@/lib/wallet";
+import { checkAddress, formatSOL } from "@/lib/format";
+import StepKin from "./StepKin";
 import StepAmount from "./StepAmount";
 import StepVerifiers from "./StepVerifiers";
 import StepCheckIn, { INTERVALS } from "./StepCheckIn";
 import Review from "./Review";
+import { FieldError } from "./Field";
 import Success from "./Success";
 
 const QUESTIONS = 4; // steps 0-3 are questions
@@ -26,12 +28,17 @@ const SUCCESS = 5;
 const blankPerson = () => ({ name: "", relationship: "", address: "" });
 
 // Checks the name, relationship and wallet of each person in a list.
-function checkPeople(people, prefix, errors) {
+// `taken` holds wallets already used, because the program needs every wallet to be different.
+function checkPeople(people, prefix, errors, taken = []) {
+  const seen = [...taken];
   people.forEach((person, i) => {
     if (!person.name.trim()) errors[`${prefix}-${i}-name`] = "Please add their name.";
     if (!person.relationship.trim()) errors[`${prefix}-${i}-relationship`] = "How are they related to you?";
-    const addressError = checkAddress(person.address);
+    const address = person.address.trim();
+    const addressError = checkAddress(address);
     if (addressError) errors[`${prefix}-${i}-address`] = addressError;
+    else if (seen.includes(address)) errors[`${prefix}-${i}-address`] = "Each person needs their own wallet. This one is already used.";
+    else seen.push(address);
   });
 }
 
@@ -40,15 +47,29 @@ export default function CreateFlow() {
 
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(null); // null = first view, no slide
-  const [kin, setKin] = useState([blankPerson()]);
-  // Shares are typed in by the user (as text, "" = not answered yet). We never guess them.
-  const [splits, setSplits] = useState([""]);
+  const [kin, setKin] = useState(blankPerson());
   const [amount, setAmount] = useState("");
   const [verifiers, setVerifiers] = useState([blankPerson(), blankPerson(), blankPerson()]);
-  const [intervalSeconds, setIntervalSeconds] = useState(INTERVALS[0].seconds);
-  const [message, setMessage] = useState("");
+  const [intervalId, setIntervalId] = useState(INTERVALS[0].id);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [wallet, setWallet] = useState(null);
+  const [balance, setBalance] = useState(null);
+  const [submitError, setSubmitError] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+
+  // Find the connected wallet and its balance, so we can check the amount.
+  useEffect(() => {
+    let cancelled = false;
+    getWallet().then(async (address) => {
+      if (cancelled) return;
+      setWallet(address);
+      if (address) setBalance(await getWalletBalance(address).catch(() => null));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Move keyboard/screen-reader focus to the new question after each step change.
   const headingRef = useRef(null);
@@ -67,13 +88,13 @@ export default function CreateFlow() {
   function resetForm() {
     setStep(0);
     setDirection(null);
-    setKin([blankPerson()]);
-    setSplits([""]);
+    setKin(blankPerson());
     setAmount("");
     setVerifiers([blankPerson(), blankPerson(), blankPerson()]);
-    setIntervalSeconds(INTERVALS[0].seconds);
-    setMessage("");
+    setIntervalId(INTERVALS[0].id);
     setErrors({});
+    setSubmitError(null);
+    setReceipt(null);
   }
 
   // After the success animation, go to the dashboard.
@@ -82,7 +103,7 @@ export default function CreateFlow() {
     const timer = setTimeout(() => {
       router.push("/dashboard");
       resetForm();
-    }, 2400);
+    }, 6000);
     return () => clearTimeout(timer);
   }, [step, router]);
 
@@ -93,28 +114,25 @@ export default function CreateFlow() {
   // ----- validation -----
   function validate(current) {
     const found = {};
-    if (current === 0) checkPeople(kin, "kin", found);
+    if (current === 0) {
+      checkPeople([kin], "kin", found, wallet ? [wallet] : []);
+    }
     if (current === 1) {
       const value = Number(amount);
       if (!amount) found.amount = "Enter how much you're locking.";
       else if (!(value > 0)) found.amount = "That needs to be more than 0.";
-      splits.forEach((share, i) => {
-        if (share === "") found[`split-${i}`] = `How much should ${familyName(kin[i], "this person")} get?`;
-      });
-      const total = splits.reduce((sum, n) => sum + Number(n || 0), 0);
-      if (!Object.keys(found).some((k) => k.startsWith("split-")) && total !== 100) {
-        found.splits = `The shares add up to ${total}%. They need to make 100%.`;
+      else if (balance !== null && value > balance - 0.01) {
+        found.amount = `Your wallet has ${formatSOL(balance)}. Keep a little for network fees.`;
       }
     }
-    if (current === 2) checkPeople(verifiers, "verifier", found);
+    if (current === 2) checkPeople(verifiers, "verifier", found, [kin.address.trim(), ...(wallet ? [wallet] : [])]);
     return found;
   }
 
   // Focus the first field with a problem so it's easy to fix.
   function focusFirstError(found) {
     const first = Object.keys(found)[0];
-    const id = first === "splits" ? "split-0" : first;
-    requestAnimationFrame(() => document.getElementById(id)?.focus());
+    requestAnimationFrame(() => document.getElementById(first)?.focus());
   }
 
   // ----- navigation -----
@@ -150,84 +168,58 @@ export default function CreateFlow() {
         return;
       }
     }
+    setSubmitError(null);
     setSaving(true);
-    await createVault({
-      kin,
-      amount: Number(amount),
-      splits: splits.map(Number),
-      verifiers,
-      intervalSeconds,
-      message: message.trim(),
-    });
+    try {
+      const address = await getWallet();
+      if (!address) throw new Error("Connect your Phantom wallet first (top right).");
+      if (await getVault(address)) {
+        throw new Error("This wallet already has a vault. Open your dashboard to manage it.");
+      }
+      const timers = INTERVALS.find((option) => option.id === intervalId);
+      const result = await createVault({
+        kin: kin.address.trim(),
+        verifiers: verifiers.map((v) => v.address.trim()),
+        amount: Number(amount),
+        timers: {
+          checkInPeriod: timers.checkInPeriod,
+          gracePeriod: timers.gracePeriod,
+          fallbackWait: timers.fallbackWait,
+        },
+        people: [kin, ...verifiers].map((p) => ({ ...p, address: p.address.trim() })),
+      });
+      setReceipt(result);
+      goTo(SUCCESS, "forward");
+    } catch (error) {
+      setSubmitError(error);
+    }
     setSaving(false);
-    goTo(SUCCESS, "forward");
   }
 
   // ----- edits -----
-  function updatePerson(setList, prefix) {
-    return (index, field, value) => {
-      setList((list) => list.map((p, i) => (i === index ? { ...p, [field]: value } : p)));
-      clearError(`${prefix}-${index}-${field}`);
-    };
+  function updateKin(field, value) {
+    setKin((person) => ({ ...person, [field]: value }));
+    clearError(`kin-0-${field}`);
   }
 
-  function addKin() {
-    if (kin.length >= MAX_KIN) return;
-    setKin([...kin, blankPerson()]);
-    setSplits([...splits, ""]);
-  }
-
-  function removeKin(index) {
-    setKin(kin.filter((_, i) => i !== index));
-    setSplits(splits.filter((_, i) => i !== index));
-    setErrors({});
-  }
-
-  function setSplit(index, value) {
-    setSplits(splits.map((n, i) => (i === index ? value : n)));
-    setErrors(({ splits: _total, [`split-${index}`]: _one, ...rest }) => rest);
-  }
-
-  function fillDemo() {
-    setKin(DEMO_VAULT_INPUT.kin.map((p) => ({ ...p })));
-    setSplits(DEMO_VAULT_INPUT.splits.map(String));
-    setAmount(String(DEMO_VAULT_INPUT.amount));
-    setVerifiers(DEMO_VAULT_INPUT.verifiers.map((p) => ({ ...p })));
-    setIntervalSeconds(DEMO_VAULT_INPUT.intervalSeconds);
-    setMessage(DEMO_VAULT_INPUT.message);
-    setErrors({});
+  function updateVerifier(index, field, value) {
+    setVerifiers((list) => list.map((p, i) => (i === index ? { ...p, [field]: value } : p)));
+    clearError(`verifier-${index}-${field}`);
   }
 
   // ----- screens -----
   const screens = [
-    <StepKin
-      key="kin"
-      headingRef={headingRef}
-      kin={kin}
-      errors={errors}
-      onPersonChange={updatePerson(setKin, "kin")}
-      onAdd={addKin}
-      onRemove={removeKin}
-    />,
+    <StepKin key="kin" headingRef={headingRef} kin={kin} errors={errors} onPersonChange={updateKin} />,
     <StepAmount
       key="amount"
       headingRef={headingRef}
       kin={kin}
       amount={amount}
-      splits={splits}
+      balance={balance}
       errors={errors}
       onAmount={(v) => {
         setAmount(v);
         clearError("amount");
-      }}
-      onSplit={setSplit}
-      onAllToOne={() => {
-        setSplits(kin.map((_, i) => (i === 0 ? "100" : "0")));
-        setErrors({});
-      }}
-      onSplitEqually={() => {
-        setSplits(splitEqually(kin.length).map(String));
-        setErrors({});
       }}
     />,
     <StepVerifiers
@@ -235,23 +227,16 @@ export default function CreateFlow() {
       headingRef={headingRef}
       verifiers={verifiers}
       errors={errors}
-      onPersonChange={updatePerson(setVerifiers, "verifier")}
+      onPersonChange={updateVerifier}
     />,
-    <StepCheckIn
-      key="checkin"
-      headingRef={headingRef}
-      intervalSeconds={intervalSeconds}
-      message={message}
-      onInterval={setIntervalSeconds}
-      onMessage={setMessage}
-    />,
+    <StepCheckIn key="checkin" headingRef={headingRef} intervalId={intervalId} onInterval={setIntervalId} />,
     <Review
       key="review"
       headingRef={headingRef}
-      data={{ kin, splits, amount, verifiers, intervalSeconds, message }}
+      data={{ kin, amount, verifiers, intervalId }}
       onEdit={(s) => goTo(s, "back")}
     />,
-    <Success key="success" headingRef={headingRef} onLeave={resetForm} />,
+    <Success key="success" headingRef={headingRef} receipt={receipt} onLeave={resetForm} />,
   ];
 
   const errorCount = Object.keys(errors).length;
@@ -267,15 +252,6 @@ export default function CreateFlow() {
               label={step === REVIEW ? "Review" : undefined}
               className="flex-1"
             />
-            {step === 0 && (
-              <button
-                type="button"
-                onClick={fillDemo}
-                className="-mb-1 inline-flex min-h-11 shrink-0 items-center rounded-full bg-sage px-4 text-sm font-semibold hover:bg-[#e3e6d4]"
-              >
-                Use demo details
-              </button>
-            )}
           </div>
         </div>
       )}
@@ -295,13 +271,19 @@ export default function CreateFlow() {
 
       {step < SUCCESS && (
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-ink/10 bg-ivory px-5 py-3 sm:static sm:mt-10 sm:border-0 sm:bg-transparent sm:p-0">
+          {submitError && (
+            <div className="mx-auto mb-3 max-w-xl" role="alert">
+              <FieldError message={submitError.message} />
+              {submitError.hint && <p className="mt-1 pl-7 text-sm text-ink/75">{submitError.hint}</p>}
+            </div>
+          )}
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <Button variant="ghost" onClick={handleBack} disabled={saving}>
               <ChevronLeftIcon size={20} /> Back
             </Button>
             {step === REVIEW ? (
               <Button onClick={handleLock} disabled={saving} aria-busy={saving || undefined} size="lg">
-                <VaultIcon size={20} /> {saving ? "Locking your vault…" : "Lock my vault"}
+                <VaultIcon size={20} /> {saving ? "Waiting for Phantom…" : "Lock my vault"}
               </Button>
             ) : (
               <Button onClick={handleContinue} size="lg">

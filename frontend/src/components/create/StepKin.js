@@ -1,39 +1,25 @@
-import Button from "@/components/ui/Button";
-import PlusIcon from "@/components/icons/PlusIcon";
 import { KIN_RELATIONSHIPS } from "@/lib/format";
 import { StepHeading } from "./Field";
 import PersonFields from "./PersonFields";
 
-export const MAX_KIN = 4;
-
-// Step 1: Who is your next of kin?
-export default function StepKin({ headingRef, kin, errors, onPersonChange, onAdd, onRemove }) {
+// Step 1: Who is your next of kin? One person: the vault pays out to one wallet.
+export default function StepKin({ headingRef, kin, errors, onPersonChange }) {
   return (
     <div className="space-y-6">
       <div>
         <StepHeading ref={headingRef}>Who is your next of kin?</StepHeading>
-        <p className="mt-3 text-lg">The people who receive your money. You can add more than one. You&apos;ll choose how much each person gets next.</p>
+        <p className="mt-3 text-lg">The person who receives your money. They need a Solana wallet.</p>
       </div>
 
-      {kin.map((person, i) => (
-        <PersonFields
-          key={i}
-          prefix="kin"
-          index={i}
-          title={kin.length > 1 ? `Person ${i + 1}` : "Your next of kin"}
-          person={person}
-          errors={errors}
-          relationships={KIN_RELATIONSHIPS}
-          onChange={(field, value) => onPersonChange(i, field, value)}
-          onRemove={i > 0 ? () => onRemove(i) : null}
-        />
-      ))}
-
-      {kin.length < MAX_KIN && (
-        <Button variant="outline" onClick={onAdd}>
-          <PlusIcon size={20} /> Add another person
-        </Button>
-      )}
+      <PersonFields
+        prefix="kin"
+        index={0}
+        title="Your next of kin"
+        person={kin}
+        errors={errors}
+        relationships={KIN_RELATIONSHIPS}
+        onChange={(field, value) => onPersonChange(field, value)}
+      />
     </div>
   );
 }
