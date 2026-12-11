@@ -1,0 +1,20 @@
+[package]
+name = "kin"
+version = "0.1.0"
+description = "Kin: save devnet SOL that passes to your heir if you go quiet"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "kin"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "1.2.2"
