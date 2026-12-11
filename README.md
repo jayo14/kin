@@ -31,17 +31,17 @@ Built for the Lagos Hackathon, 11 December 2026, on **Solana devnet**.
 ## Demo video
 
 <!--
-  TO CHANGE THE VIDEO: replace the video ID  dQw4w9WgXcQ  in BOTH places below with the ID
+  TO CHANGE THE VIDEO: replace the video ID  IwiiSllU2-E  in BOTH places below with the ID
   from your YouTube link (https://www.youtube.com/watch?v=<ID>  or  https://youtu.be/<ID>).
   GitHub cannot play videos inside a README, so this is a thumbnail that opens YouTube.
 -->
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="Watch the inheritKin demo on YouTube">
-    <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Watch the inheritKin demo video on YouTube" width="560">
+  <a href="https://www.youtube.com/watch?v=IwiiSllU2-E" title="Watch the inheritKin demo on YouTube">
+    <img src="https://img.youtube.com/vi/IwiiSllU2-E/hqdefault.jpg" alt="Watch the inheritKin demo video on YouTube" width="560">
   </a>
   <br>
-  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Watch the demo on YouTube</a>
+  <a href="https://www.youtube.com/watch?v=IwiiSllU2-E">Watch the demo on YouTube</a>
 </p>
 
 ## The problem
