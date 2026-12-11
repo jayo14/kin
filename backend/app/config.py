@@ -5,7 +5,10 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEFAULT_PROGRAM_ID = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
+from .idl import load_idl
+
+# The program the bundled IDL was built for.
+DEFAULT_PROGRAM_ID: str = load_idl()["address"]
 
 
 class Settings(BaseSettings):
