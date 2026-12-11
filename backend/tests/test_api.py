@@ -167,6 +167,8 @@ def test_activity_from_real_logs(client, rpc):
     assert body["plan_address"] == address
     names = [e["event"] for e in body["events"]]
     assert names[0] == "Claimed" and names[-1] == "PlanCreated"
+    i = names.index("CheckedIn")
+    assert names[i + 1] == "ClaimCancelled"  # newest first inside a transaction too
     assert len(names) == 12
     deposited = next(e for e in body["events"] if e["event"] == "Deposited")
     assert deposited["data"]["amount"] == 2 * SOL

@@ -297,7 +297,8 @@ def _register_routes(app: FastAPI) -> None:
         settings: Config,
         limit: Annotated[int, Query(ge=1, le=50, description="Transactions to scan")] = 20,
     ) -> Activity:
-        """Program events from the plan's recent transactions, newest first.
+        """Program events from the plan's recent transactions, newest first
+        (also within a transaction).
         Works after a plan is closed or claimed too, since history stays onchain."""
         address = str(plan_address(_key(owner, "wallet address"), settings.program_id))
         signatures = await rpc.get_signatures_for_address(address, limit)
@@ -314,7 +315,7 @@ def _register_routes(app: FastAPI) -> None:
             if not tx or not tx.get("meta"):
                 continue
             logs = tx["meta"].get("logMessages") or []
-            for name, data in events_from_logs(logs, settings.program_id):
+            for name, data in reversed(events_from_logs(logs, settings.program_id)):
                 events.append(
                     ActivityEvent(
                         signature=sig["signature"],
