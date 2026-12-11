@@ -8,26 +8,28 @@ export function formatNumber(value) {
   return number.format(Number(value) || 0);
 }
 
-// 350 -> "350 test USDC"
-export function formatUSDC(value) {
-  return `${formatNumber(value)} test USDC`;
+const sol = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+
+// 0.5 -> "0.5 test SOL"
+export function formatSOL(value) {
+  return `${sol.format(Number(value) || 0)} test SOL`;
 }
 
-// "0x7f3a5e...9c21" -> "0x7f3a…9c21"
+// "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" -> "7xKX…gAsU"
 export function shortAddress(address = "") {
   if (address.length < 12) return address;
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
+  return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }
 
-// Checks a wallet address and returns a friendly message, or "" if it's fine.
-// An address is "0x" followed by exactly 40 letters/numbers from 0-9 and a-f.
+// Checks a Solana wallet address and returns a friendly message, or "" if it's fine.
+// An address is 32 to 44 letters and numbers (base58: no 0, O, I or l).
 export function checkAddress(raw = "") {
   const address = raw.trim();
   if (!address) return "Add their wallet address.";
-  if (!address.startsWith("0x")) return "Wallet addresses start with 0x.";
-  if (address.length < 42) return "That wallet address looks too short.";
-  if (address.length > 42) return "That wallet address looks too long.";
-  if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return "That wallet address has a character that doesn't belong.";
+  if (address.startsWith("0x")) return "That looks like an Ethereum address. Use a Solana wallet address.";
+  if (address.length < 32) return "That wallet address looks too short.";
+  if (address.length > 44) return "That wallet address looks too long.";
+  if (!/^[1-9A-HJ-NP-Za-km-z]+$/.test(address)) return "That wallet address has a character that doesn't belong.";
   return "";
 }
 
@@ -50,20 +52,13 @@ export function nameWithRelation(person) {
   return relation && relation !== first ? `${first} (${relation})` : first;
 }
 
-// Shares that add up to 100: splitEqually(3) -> [34, 33, 33]
-export function splitEqually(count) {
-  const base = Math.floor(100 / count);
-  const shares = Array(count).fill(base);
-  shares[0] += 100 - base * count;
-  return shares;
-}
-
 export const DAY = 24 * 60 * 60;
 
-// 2592000 -> "every 30 days", 120 -> "every 2 minutes"
+// 2592000 -> "every 30 days", 60 -> "every minute", 120 -> "every 2 minutes"
 export function intervalLabel(seconds) {
   if (seconds >= DAY) return `every ${Math.round(seconds / DAY)} days`;
-  return `every ${Math.round(seconds / 60)} minutes`;
+  const minutes = Math.round(seconds / 60);
+  return minutes === 1 ? "every minute" : `every ${minutes} minutes`;
 }
 
 // Time left, for the countdown: "27 days", "5 hours", or "01:45" when under an hour.
