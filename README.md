@@ -28,6 +28,22 @@ Built for the Lagos Hackathon, 11 December 2026, on **Solana devnet**.
 > inheritKin is not a legal will, relatives may dispute it, and a blockchain cannot know that
 > someone has died. Addresses and balances are public. Test SOL only.
 
+## Demo video
+
+<!--
+  TO CHANGE THE VIDEO: replace the video ID  dQw4w9WgXcQ  in BOTH places below with the ID
+  from your YouTube link (https://www.youtube.com/watch?v=<ID>  or  https://youtu.be/<ID>).
+  GitHub cannot play videos inside a README, so this is a thumbnail that opens YouTube.
+-->
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="Watch the inheritKin demo on YouTube">
+    <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Watch the inheritKin demo video on YouTube" width="560">
+  </a>
+  <br>
+  <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Watch the demo on YouTube</a>
+</p>
+
 ## The problem
 
 Families can get locked out of a loved one's money for years. inheritKin does not recover bank
