@@ -204,7 +204,7 @@ automated; see [PROGRAM.md](docs/PROGRAM.md#tests).
 - SDK: `@anchor-lang/core` 1.2.2, `@solana/web3.js` 1.x, `bn.js`, `bs58`; `tsx` for tests
 - API: FastAPI, Pydantic, `pydantic-settings`, `httpx`, `solders`, Uvicorn; `pytest`
 - Web: Next.js from `create-next-app`
-- AI assistant: Claude (Claude Code) helped write the program, tests, API, SDK and docs
+- AI assistance: Claude (Claude Code) was used as a coding assistant on parts of the program, tests, API, SDK, web app and docs
 
 ## Security notes
 
@@ -215,3 +215,10 @@ automated; see [PROGRAM.md](docs/PROGRAM.md#tests).
   a real wallet. Leave the variable unset and the button disappears.
 - The API holds no keys and signs nothing.
 - The program is unaudited. Testnet only.
+
+## Team
+
+Built by:
+
+- **Samuel John**: [@jayo14](https://github.com/jayo14)
+- **Owoseni Bukola**: [@bukola2005](https://github.com/bukola2005)
