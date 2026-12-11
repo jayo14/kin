@@ -1,90 +1,57 @@
-// The dashboard runs in the browser: it reads the vault from vault.js
-// (localStorage), ticks the countdown every half second with a timer, and
-// responds to taps. None of that can happen on the server.
+// The dashboard runs in the browser: it reads your vault from Solana, counts
+// down every second, and sends your check-in through your Phantom wallet.
+// None of that can happen on the server.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
-import {
-  checkIn,
-  createDemoVault,
-  getVault,
-  secondsLeft,
-  simulateMissedCheckIn,
-  startDemoTimer,
-  statusOf,
-} from "@/lib/vault";
+import ConnectWallet from "@/components/ui/ConnectWallet";
+import { checkIn, statusOf } from "@/lib/vault";
+import { familyName } from "@/lib/format";
+import { useChainNow, useVault, useWallet } from "@/lib/useVault";
 import StatusCard from "./StatusCard";
-import DemoControls from "./DemoControls";
 import VaultCards from "./VaultCards";
+import FundsCard from "./FundsCard";
+import ShareCard from "./ShareCard";
+import ActivityList from "./ActivityList";
+import { useLabels } from "./useLabels";
+
+function Message({ title, children }) {
+  return (
+    <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+      <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">{title}</h1>
+      <div className="mt-4 flex flex-col items-center gap-3 text-lg">{children}</div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  const router = useRouter();
-  const [vault, setVault] = useState(undefined); // undefined = still loading, null = no vault
-  // The current time. It starts at 0 because pages are pre-rendered at build
-  // time, when "now" means nothing; the real time is set once we're in the browser.
-  const [now, setNow] = useState(0);
+  const { address, ready } = useWallet();
+  const { vault, loading, error: loadError, refresh } = useVault(address);
+  const now = useChainNow(vault);
+  const labels = useLabels();
   const [busy, setBusy] = useState(false);
   const [checkedInAt, setCheckedInAt] = useState(null);
   const [announce, setAnnounce] = useState("");
-  const leaving = useRef(false);
-
-  // Load the vault once.
-  useEffect(() => {
-    getVault().then((loaded) => {
-      setNow(Date.now());
-      setVault(loaded);
-    });
-  }, []);
-
-  // The clock: update "now" twice a second so the countdown moves.
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, []);
-
-  const status = vault ? statusOf(vault, now) : null;
-  const left = vault ? secondsLeft(vault, now) : 0;
-
-  // When time runs out (or it was already released), go to the release screen.
-  useEffect(() => {
-    if ((status === "expired" || status === "released") && !leaving.current) {
-      leaving.current = true;
-      router.push("/release");
-    }
-  }, [status, router]);
-
-  // Run an action that changes the vault, showing a busy state meanwhile.
-  async function run(action) {
-    setBusy(true);
-    const updated = await action();
-    setVault(updated);
-    setNow(Date.now());
-    setBusy(false);
-    return updated;
-  }
+  const [error, setError] = useState(null);
 
   async function handleCheckIn() {
-    await run(checkIn);
-    setCheckedInAt(Date.now());
-    setAnnounce("Checked in. You are protected.");
-  }
-
-  async function handleDemoTimer() {
-    await run(() => startDemoTimer(20));
-    setCheckedInAt(null);
-    setAnnounce("Demo started: 20 seconds until your next check-in.");
-  }
-
-  async function handleSimulateMissed() {
-    setAnnounce("Check-in missed. Opening the release screen.");
-    await run(simulateMissedCheckIn);
+    setBusy(true);
+    setError(null);
+    try {
+      await checkIn();
+      setCheckedInAt(Date.now());
+      setAnnounce("Checked in. You are protected.");
+      await refresh();
+    } catch (problem) {
+      setError(problem);
+    }
+    setBusy(false);
   }
 
   // ----- loading and empty states -----
-  if (vault === undefined) {
+  if (!ready || (address && loading && !vault)) {
     return (
       <div aria-busy="true" className="space-y-4">
         {/* Real words (not an empty box) so the heading is in the first HTML. */}
@@ -98,38 +65,58 @@ export default function Dashboard() {
     );
   }
 
-  if (vault === null) {
+  if (!address) {
     return (
-      <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
-        <h1 className="headline text-[clamp(1.75rem,7vw,2.5rem)]">You don&apos;t have a vault yet</h1>
-        <p className="mt-3 text-lg">Plan it once, and protect them always.</p>
-        <div className="mt-6 flex flex-col items-center gap-3">
-          <Button href="/create" size="lg">
-            Create your vault
-          </Button>
-          <Button variant="outline" onClick={() => run(createDemoVault)} disabled={busy}>
-            {busy ? "Opening the demo vault…" : "Use the demo vault"}
-          </Button>
-        </div>
-      </div>
+      <Message title="Connect your wallet">
+        <p>Connect Phantom to open your vault. Set it to Solana devnet.</p>
+        <ConnectWallet />
+      </Message>
+    );
+  }
+
+  if (loadError && !vault) {
+    return (
+      <Message title="We couldn't reach Solana">
+        <p>{loadError.message}</p>
+        <Button onClick={refresh}>Try again</Button>
+      </Message>
+    );
+  }
+
+  if (!vault) {
+    return (
+      <Message title="You don't have a vault yet">
+        <p>Plan it once, and protect them always.</p>
+        <Button href="/create" size="lg">
+          Create your vault
+        </Button>
+      </Message>
     );
   }
 
   // ----- the dashboard -----
+  const status = statusOf(vault, now);
+  const kinName = familyName(labels[vault.kin] || {}, "Your next of kin");
+  const target = status === "claim-started" ? vault.earliestFinalizeAt : vault.claimOpensAt;
+
   return (
     <div className="space-y-6">
       <StatusCard
         status={status}
-        secondsLeft={left}
+        kinName={kinName}
+        secondsLeft={target - now}
         announce={announce}
         checkedInAt={checkedInAt}
         busy={busy}
+        error={error}
         onCheckIn={handleCheckIn}
       />
-      <DemoControls onStartTimer={handleDemoTimer} onSimulateMissed={handleSimulateMissed} disabled={busy} />
       <VaultCards vault={vault} />
+      <FundsCard vault={vault} onChange={refresh} />
+      <ShareCard vault={vault} />
+      <ActivityList owner={vault.owner} refreshKey={vault.lastCheckIn + vault.claimId + vault.totalLamports} />
       <p className="text-center">
-        <Chip>Demo on test USDC</Chip>
+        <Chip>Live on Solana devnet</Chip>
       </p>
     </div>
   );

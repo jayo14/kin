@@ -24,7 +24,7 @@ export default function AliveButton({ onPress, busy }) {
     >
       {ripples > 0 && <span key={ripples} className="alive-ripple" aria-hidden="true" />}
       <span className="relative text-2xl font-extrabold tracking-tight">
-        {busy ? "Checking in…" : "I'm Alive"}
+        {busy ? "Waiting for Phantom…" : "I'm Alive"}
       </span>
       <span className="relative text-sm font-semibold text-ink/75">Tap to check in</span>
     </button>
