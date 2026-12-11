@@ -20,7 +20,7 @@ use solana_transaction_error::TransactionError;
 pub use solana_keypair::Keypair as Kp;
 
 #[rustfmt::skip]
-pub const PROGRAM_ID: Address = Address::from_str_const("BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D");
+pub const PROGRAM_ID: Address = Address::from_str_const("DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd");
 pub const SYSTEM_PROGRAM_ID: Address = Address::from_str_const("11111111111111111111111111111111");
 pub const SOL: u64 = 1_000_000_000;
 pub const PLAN_SIZE: usize = 8 + 208;

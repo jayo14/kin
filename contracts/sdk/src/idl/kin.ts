@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/kin.json`.
  */
 export type Kin = {
-  "address": "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D",
+  "address": "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd",
   "metadata": {
     "name": "kin",
     "version": "0.1.0",
