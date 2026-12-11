@@ -1,4 +1,14 @@
-# inheritKin
+<p align="center">
+  <img src="frontend/public/brand/logo.svg" alt="inheritKin" height="72">
+</p>
+
+<h1 align="center">inheritKin</h1>
+
+<p align="center">
+  <img src="frontend/public/brand/mark.svg" alt="" height="28">
+  <br>
+  <a href="https://inheritkin.vercel.app"><b>inheritkin.vercel.app</b></a> · Solana devnet · test SOL
+</p>
 
 **Plan it once. Protect them always.** Your money, for your people, no fight.
 
@@ -15,12 +25,12 @@ Built for the Lagos Hackathon, 11 December 2026, on **Solana devnet**.
 | Program | Rust, Anchor 1.2.2 |
 | Web | Next.js, `@kin/sdk`, Phantom. Every action is signed in the browser and sent straight to the program |
 
-> Kin is not a legal will, relatives may dispute it, and a blockchain cannot know that
+> inheritKin is not a legal will, relatives may dispute it, and a blockchain cannot know that
 > someone has died. Addresses and balances are public. Test SOL only.
 
 ## The problem
 
-Families can get locked out of a loved one's money for years. Kin does not recover bank
+Families can get locked out of a loved one's money for years. inheritKin does not recover bank
 or pension money. It covers what a person chooses to save in Kin, and it makes the
 hand-over automatic, but never instant: there is always a warning, and the owner can
 cancel at any moment.
