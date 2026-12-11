@@ -1,0 +1,27 @@
+{
+  "name": "@kin/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript client for the kin Solana program: PDAs, instructions, family cards and friendly errors",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "sync-idl": "node scripts/sync-idl.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "e2e": "tsx scripts/e2e.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@solana/web3.js": "^1.99.0",
+    "bn.js": "^5.2.5",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.2.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
