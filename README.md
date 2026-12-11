@@ -10,16 +10,14 @@ know that someone has died. Addresses and balances are public.
 | | |
 | --- | --- |
 | Chain | Solana devnet |
-| Program ID | `BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D` (**not yet deployed**; see below) |
+| Program ID | `DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd` ([live on devnet](https://explorer.solana.com/address/DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd?cluster=devnet)) |
 | Program | Rust, Anchor 1.2.2 |
 | API | Python, FastAPI, solders; read-only, no database |
 | Web | Next.js (in `frontend/`) |
 
-> The program ID above is the one this repository is currently built for; its
-> keypair is not in the repository, so it has not been deployed. Deploy with
-> your own program keypair by following [Deploy to devnet](contracts/README.md#deploy-to-devnet),
-> then put the new ID and its explorer link
-> (`https://explorer.solana.com/address/<ID>?cluster=devnet`) in this table.
+> Deployed to devnet on 11 December 2026. Devnet refuses programs built for SBPF v0 to v2,
+> so build with `cargo build-sbf --arch v3` (the sync script does). To deploy your own copy, see
+> [Deploy to devnet](contracts/README.md#deploy-to-devnet).
 
 ## The rule
 

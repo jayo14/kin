@@ -46,7 +46,7 @@ program, so they keep working if this service is down.
 ### GET /health
 
 ```json
-{ "status": "ok", "program_id": "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D", "cluster": "devnet", "version": "0.1.0" }
+{ "status": "ok", "program_id": "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd", "cluster": "devnet", "version": "0.1.0" }
 ```
 
 ### GET /program
@@ -55,7 +55,7 @@ Constants the web app needs to build transactions and explain errors.
 
 ```json
 {
-  "program_id": "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D",
+  "program_id": "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd",
   "cluster": "devnet",
   "rpc_url": "https://api.devnet.solana.com",
   "plan_seed": "plan",
@@ -100,7 +100,7 @@ Example (claim pending, 1 of 2 confirmations):
 {
   "owner": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
   "plan_address": "9T9bSuLAKfTduy6h3MWX8YLfi4fToHVHT1Ub2NnXLkam",
-  "program_id": "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D",
+  "program_id": "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd",
   "heir": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
   "verifiers": [
     { "slot": 0, "address": "HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH", "confirmed": true },

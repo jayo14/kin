@@ -9,7 +9,7 @@ skip-lint = false
 kin = "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd"
 
 [programs.localnet]
-kin = "BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D"
+kin = "DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd"
 
 [provider]
 cluster = "devnet"

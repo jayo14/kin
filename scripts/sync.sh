@@ -12,7 +12,7 @@ PROGRAM_ID="$(grep -oP 'declare_id!\("\K[^"]+' programs/kin/src/lib.rs)"
 echo "program ID: $PROGRAM_ID"
 
 echo "› building the program (SBF)"
-cargo build-sbf --manifest-path programs/kin/Cargo.toml
+cargo build-sbf --arch v3 --manifest-path programs/kin/Cargo.toml
 
 echo "› generating the IDL"
 anchor idl build -p kin -o "$ROOT/idl/kin.json" -t "$ROOT/idl/kin.ts"
@@ -27,6 +27,6 @@ echo "› re-running program tests and exporting fixtures"
 KIN_WRITE_FIXTURES=1 cargo test
 
 echo "› exporting the OpenAPI contract"
-(cd "$ROOT/backend" && python -m scripts.export_openapi)
+(cd "$ROOT/backend" && .venv/bin/python -m scripts.export_openapi)
 
 echo "done"

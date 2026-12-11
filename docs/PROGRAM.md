@@ -3,7 +3,7 @@
 The `kin` Anchor program (Anchor 1.2.2) keeps one `Plan` account per owner.
 The account holds the saved SOL itself. Source: `contracts/programs/kin/src/`.
 
-- **Program ID:** `BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D` (see
+- **Program ID:** `DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd` (see
   [Program ID and keys](#program-id-and-keys) before deploying)
 - **IDL:** [`idl/kin.json`](../idl/kin.json), TypeScript types in [`idl/kin.ts`](../idl/kin.ts)
 - **Cluster:** Solana devnet

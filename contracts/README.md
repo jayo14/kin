@@ -39,7 +39,7 @@ SDK, backend and fixtures, and runs the tests.
 
 ```bash
 solana-test-validator --reset \
-  --bpf-program BpLTeh8MhwuaKFpMg2oYZtkUzGgZcYnVWEWHp8xVe3D target/deploy/kin.so
+  --bpf-program DL58Scv5cihNwNV5CM9UqRVEoTpokPkZ1pEBM9NTHBPd target/deploy/kin.so
 # in another shell, optionally with the API running on :8000 against the validator
 cd sdk && npm install
 KIN_API_URL=http://127.0.0.1:8000 npm run e2e
@@ -47,12 +47,14 @@ KIN_API_URL=http://127.0.0.1:8000 npm run e2e
 
 ## Deploy to devnet
 
+Devnet refuses SBPF v0 to v2 programs, so the build must use `--arch v3` (`../scripts/sync.sh` does).
+
 ```bash
 solana config set --url devnet
 solana airdrop 2                                   # or https://faucet.solana.com
 solana-keygen new -o target/deploy/kin-keypair.json # your own program key
 anchor keys sync && ../scripts/sync.sh
-anchor deploy --provider.cluster devnet
+solana program deploy target/deploy/kin.so --program-id target/deploy/kin-keypair.json --url devnet
 ```
 
 Then set `KIN_PROGRAM_ID` for the API (or rely on the synced IDL) and commit
