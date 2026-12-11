@@ -1,6 +1,12 @@
 import Logo from "@/components/brand/Logo";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Chip, { ChipOption } from "@/components/ui/Chip";
+import ProgressBar from "@/components/ui/ProgressBar";
+import Reveal from "@/components/ui/Reveal";
+import * as Icons from "@/components/icons/all";
 
-// Temporary brand check page (step 1). The real landing page replaces it in step 3.
+// Temporary brand + UI kit check page (steps 1 and 2). The real landing page replaces it in step 3.
 
 const SWATCHES = [
   { name: "mint", hex: "#6ED3CB", cls: "bg-mint text-ink" },
@@ -50,6 +56,75 @@ export default function BrandCheck() {
           </div>
         ))}
       </section>
+
+      <Reveal as="section" className="space-y-6">
+        <h2 className="text-xl font-semibold">Buttons</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button href="/create">
+            Create your vault <Icons.ArrowRightIcon size={20} />
+          </Button>
+          <Button variant="alive" size="lg">
+            I&apos;m Alive
+          </Button>
+          <Button variant="outline">
+            <Icons.PlayIcon size={18} /> Demo: 20-second timer
+          </Button>
+          <Button variant="ghost">
+            <Icons.ChevronLeftIcon size={20} /> Back
+          </Button>
+          <Button disabled>Disabled</Button>
+        </div>
+      </Reveal>
+
+      <Reveal as="section" className="space-y-6">
+        <h2 className="text-xl font-semibold">Chips and progress</h2>
+        <div className="flex flex-wrap gap-2">
+          <Chip>Demo on test USDC</Chip>
+          <Chip tone="mint">
+            <Icons.CheckIcon size={16} /> Protected
+          </Chip>
+          <Chip tone="white">2 of 3 must confirm</Chip>
+        </div>
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="mb-2 font-semibold">How often will you check in?</legend>
+          <ChipOption name="interval" value="30" defaultChecked>Every 30 days</ChipOption>
+          <ChipOption name="interval" value="60">Every 60 days</ChipOption>
+          <ChipOption name="interval" value="90">Every 90 days</ChipOption>
+        </fieldset>
+        <ProgressBar step={2} total={4} className="max-w-md" />
+      </Reveal>
+
+      <Reveal as="section" className="space-y-6">
+        <h2 className="text-xl font-semibold">Cards (hover to lift)</h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          <Card as="li" lift>
+            <Icons.HeartIcon className="text-blue" />
+            <h3 className="mt-3 text-lg font-semibold">Name your kin</h3>
+            <p>Mum, wife, brother. You choose.</p>
+          </Card>
+          <Card as="li" tone="sage" lift>
+            <Icons.LockIcon className="text-blue" />
+            <h3 className="mt-3 text-lg font-semibold">Message for my kin</h3>
+            <p>Opens only after release.</p>
+          </Card>
+          <Card as="li" tone="deep" lift>
+            <Icons.ShieldIcon className="text-mint" />
+            <h3 className="mt-3 text-lg font-semibold">You are protected</h3>
+            <p>Next check-in in 27 days</p>
+          </Card>
+        </ul>
+      </Reveal>
+
+      <Reveal as="section" className="space-y-4">
+        <h2 className="text-xl font-semibold">Icons</h2>
+        <ul className="flex flex-wrap gap-3">
+          {Object.entries(Icons).map(([name, Icon]) => (
+            <li key={name} title={name} className="grid size-12 place-items-center rounded-2xl bg-white shadow-soft">
+              <Icon />
+            </li>
+          ))}
+        </ul>
+      </Reveal>
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Colour tokens</h2>

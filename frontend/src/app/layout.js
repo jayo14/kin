@@ -43,7 +43,13 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${jakarta.variable} ${fraunces.variable} ${jetbrains.variable} antialiased`}
     >
-      <body className="min-h-dvh bg-ivory text-ink font-sans">{children}</body>
+      <body className="min-h-dvh bg-ivory text-ink font-sans">
+        {/* If JavaScript is off, show scroll-reveal sections straight away. */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }

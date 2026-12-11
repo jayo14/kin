@@ -67,3 +67,66 @@ body {
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+
+/* No grey flash on tap in mobile browsers (the press effect is below). */
+.btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard focus on a picked chip goes on the pill, since the radio is hidden. */
+.chip-option:has(input:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Card hover: the deeper shadow lives on a pseudo-element and only its
+   opacity changes, so we animate just transform and opacity. */
+.card-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Motion (only when the user hasn't asked for less) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition-property: color, background-color, box-shadow, transform;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .card-lift {
+    transition: transform 200ms ease-out;
+  }
+  .card-lift::after {
+    transition: opacity 200ms ease-out;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
+  .card-lift:hover::after {
+    opacity: 1;
+  }
+
+  .progress-fill {
+    transition: transform 400ms ease-out;
+  }
+
+  /* Scroll reveal: hidden and 24px lower until Reveal adds .is-visible. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 600ms ease-out,
+      transform 600ms ease-out;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
